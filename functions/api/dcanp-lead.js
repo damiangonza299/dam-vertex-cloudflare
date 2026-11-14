@@ -21,6 +21,7 @@ const PRODUCT_SHORT_NAMES = {
   'proyector-led-navideno':         'proyector navideño',
   'pelador-multifuncion-3en1':      'Pelador Multifunción',
   'organizador-auto-multifuncional': 'Organizador Auto 2en1',
+  'camisilla-modeladora':            'Camisa Modeladora',
 };
 
 /* Nombres exactos Kangaroo (DCAMP GROUP) — solo para Google Sheets.
@@ -35,6 +36,7 @@ const PRODUCT_DCAMP_GROUP_NAMES = {
   'dispensador-aceite-2en1':         'Dispensador Inteligente de Aceite 2 en 1',
   'manguera-led-multicolor':         'Manguera LED Multicolor',
   'organizador-auto-multifuncional': '🚗 Organizador Multifuncional 2 en 1 para Auto',
+  'camisilla-modeladora':            'Camisilla Modeladora Masculina',
   // LOTE 1
   'tabla-de-picar-inox-pro-304':     '🔵✅TABLA DE PICAR - INOX PRO 304',
   'guante-3en1-bano-perros':         '🔵Guante 3 en 1 para baño de perros',
@@ -287,6 +289,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       quantity, product_slug, product_name, value,
       fbp, fbc, event_id,
       express, invoice, invoice_ruc, invoice_name, invoice_email,
+      variant_name,
     } = body;
 
     const sanitize = (s, maxLen) => (s || '').toString().replace(/[<>"'\\/]/g, '').trim().slice(0, maxLen);
@@ -360,6 +363,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
           ...(street ? [`Calle: ${sanitize(street, 150)}`] : []),
           ...(referencia ? [`Referencia: ${sanitize(referencia, 150)}`] : []),
           `Cantidad: ${qty}`,
+          ...(variant_name ? [`Talle: ${sanitize(variant_name, 20)}`] : []),
           ...(nota ? [`Nota: ${sanitize(nota, 300)}`] : []),
           ...(payment ? [`Método: ${sanitize(payment, 50)}`] : []),
           ...(invoice ? [
