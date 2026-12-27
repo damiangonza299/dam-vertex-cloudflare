@@ -289,8 +289,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
       quantity, product_slug, product_name, value,
       fbp, fbc, event_id,
       express, invoice, invoice_ruc, invoice_name, invoice_email,
-      variant_name,
+      variant_name, _test,
     } = body;
+    const isTest = !!_test;
 
     const sanitize = (s, maxLen) => (s || '').toString().replace(/[<>"'\\/]/g, '').trim().slice(0, maxLen);
     const safeName  = sanitize(name, 100);
@@ -350,6 +351,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
     /* ── Telegram — background, no bloquea la respuesta ── */
     waitUntil((async () => {
+      if (isTest) return;
       if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return;
       try {
         const text = [
@@ -389,6 +391,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
     /* ── Meta CAPI Purchase — background, no bloquea la respuesta ── */
     waitUntil((async () => {
+      if (isTest) return;
       if (!env.META_PIXEL_ID || !env.META_ACCESS_TOKEN) return;
       try {
         const ts  = Math.floor(Date.now() / 1000);
@@ -447,6 +450,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
        source='dcanp' identifica el origen en los filtros del Admin Panel.
        Campos DCANP sin equivalente en leads (referencia, nota) se omiten silenciosamente. ── */
     waitUntil((async () => {
+      if (isTest) return;
       if (!env.DB) return;
       try {
         const leadDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date());
@@ -490,44 +494,112 @@ export async function onRequestPost({ request, env, waitUntil }) {
     /* ── Google Sheets — vía webhook (Apps Script), awaited para que la
        verificación de la fila sea confiable, pero nunca rompe la respuesta.
        Orden exacto de columnas: Fecha | Nombre | Teléfono | Ciudad | Producto |
-       Cantidad | Referencia | Calle | Monto | Nota del pedido. */
+       Cantidad | Referencia | Calle | Monto | Nota del pedido | Observación. */
     const webhookUrl = env.DCANP_SHEETS_WEBHOOK_URL;
     const SHEETS_EXCLUDED = ['manguera-led-multicolor'];
+    /* Payload de Sheets — se reutiliza tanto para el intento directo como
+       para el fallback KV en caso de fallo. */
+    const sheetsPayload = {
+      fecha:      new Date().toLocaleString('es-PY'),
+      nombre:     safeName,
+      telefono:   phone.trim(),
+      ciudad:     safeCity,
+      producto:   sheetProd,
+      cantidad:   qty,
+      referencia: referencia ? sanitize(referencia, 150) : '',
+      calle:      street ? sanitize(street, 150) : '',
+      monto:      'Gs. ' + fmtNum(effectiveAmount),
+      nota:       nota ? sanitize(nota, 300) : '',
+      observacion: variant_name ? sanitize(variant_name, 50) : '',
+      ruc:          invoice_ruc   ? sanitize(invoice_ruc, 50)    : '',
+      razon_social: invoice_name  ? sanitize(invoice_name, 100) : '',
+      email:        invoice_email ? sanitize(invoice_email, 100) : '',
+    };
+
     if (webhookUrl && !SHEETS_EXCLUDED.includes(slugTrim)) {
+      let sheetsFailed = false;
       try {
         const sheetsRes = await fetch(webhookUrl, {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           redirect: 'follow',
-          signal:  AbortSignal.timeout(12000),
-          body: JSON.stringify({
-            fecha:      new Date().toLocaleString('es-PY'),
-            nombre:     safeName,
-            telefono:   phone.trim(),
-            ciudad:     safeCity,
-            producto:   sheetProd,
-            cantidad:   qty,
-            referencia: referencia ? sanitize(referencia, 150) : '',
-            calle:      street ? sanitize(street, 150) : '',
-            monto:      'Gs. ' + fmtNum(effectiveAmount),
-            nota:       nota ? sanitize(nota, 300) : '',
-            ruc:          invoice_ruc   ? sanitize(invoice_ruc, 50)    : '',
-            razon_social: invoice_name  ? sanitize(invoice_name, 100) : '',
-            email:        invoice_email ? sanitize(invoice_email, 100) : '',
-          }),
+          signal:  AbortSignal.timeout(20000),
+          body:    JSON.stringify(sheetsPayload),
         });
         console.error('DCANP_SHEETS_STATUS', sheetsRes.status, sheetsRes.url?.slice(0, 80));
+        if (!sheetsRes.ok && sheetsRes.status >= 500) {
+          sheetsFailed = true;
+        } else {
+          /* Apps Script devuelve HTTP 200 incluso cuando falla internamente
+             (ej: lock timeout). Hay que leer el body para detectarlo. */
+          try {
+            const sheetsBody = await sheetsRes.json();
+            if (sheetsBody && sheetsBody.ok === false) {
+              console.error('DCANP_SHEETS_BODY_ERROR', sheetsBody.error);
+              sheetsFailed = true;
+            }
+          } catch (_) {}
+        }
       } catch (e) {
         console.error('DCANP_SHEETS_ERROR', e.message);
+        sheetsFailed = true;
+      }
+      /* ── KV fallback: si Sheets falló, encolar para recuperación posterior ── */
+      if (sheetsFailed && env.COUNTER_KV) {
+        try {
+          const fbKey = 'sfb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+          await env.COUNTER_KV.put(fbKey, JSON.stringify(sheetsPayload), { expirationTtl: 86400 });
+          console.error('DCANP_SHEETS_QUEUED', fbKey);
+        } catch (kvErr) {
+          console.error('DCANP_SHEETS_KV_ERROR', kvErr.message);
+        }
       }
     } else {
       console.error('DCANP_SHEETS_ERROR: env.DCANP_SHEETS_WEBHOOK_URL no configurada');
     }
 
+    /* Auto-drenado: procesa 1 ítem pendiente del KV en segundo plano.
+       Usa waitUntil (no afecta tiempo de respuesta) para garantizar entrega
+       diferida sin intervención manual. */
+    waitUntil(drainKvQueue(env));
+
     return json({ ok: true, message: '¡Pedido recibido!' });
   } catch (err) {
     console.error('DCANP_LEAD_ERROR', err.message);
     return json({ ok: true, message: '¡Pedido recibido!' });
+  }
+}
+
+/* ── Auto-drenado de cola KV: procesa 1 pedido pendiente por ejecución ── */
+async function drainKvQueue(env) {
+  if (!env.COUNTER_KV || !env.DCANP_SHEETS_WEBHOOK_URL) return;
+  try {
+    const list = await env.COUNTER_KV.list({ prefix: 'sfb_', limit: 1 });
+    if (!list.keys.length) return;
+    const key = list.keys[0];
+    const dataStr = await env.COUNTER_KV.get(key.name);
+    if (!dataStr) { await env.COUNTER_KV.delete(key.name); return; }
+    const res = await fetch(env.DCANP_SHEETS_WEBHOOK_URL, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      redirect: 'follow',
+      signal:  AbortSignal.timeout(25000),
+      body:    dataStr,
+    });
+    if (res.ok) {
+      try {
+        const body = await res.json();
+        if (!body || body.ok !== false) {
+          await env.COUNTER_KV.delete(key.name);
+          console.error('DCANP_SHEETS_KV_DRAIN_OK', key.name);
+        }
+      } catch (_) {
+        await env.COUNTER_KV.delete(key.name);
+        console.error('DCANP_SHEETS_KV_DRAIN_OK', key.name);
+      }
+    }
+  } catch (e) {
+    console.error('DCANP_SHEETS_KV_DRAIN_ERR', e.message);
   }
 }
 

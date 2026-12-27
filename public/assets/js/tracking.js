@@ -15,7 +15,35 @@ const PIXEL_ID = '1502854450830084';
   document.head.appendChild(s);
 })();
 
-fbq('init', PIXEL_ID);
+/* Advanced matching — texto plano, el pixel hashea automáticamente con SHA-256 */
+const AM_KEY = '_dv_am';
+const AM_TTL = 90 * 24 * 60 * 60 * 1000;
+
+function saveAM(phone, email) {
+  try {
+    const d = { ts: Date.now() };
+    const ph = normalizePhoneClient(phone || '');
+    if (ph) d.ph = ph;
+    const em = (email || '').toLowerCase().trim();
+    if (em) d.em = em;
+    if (d.ph || d.em) localStorage.setItem(AM_KEY, JSON.stringify(d));
+  } catch (_) {}
+}
+
+function loadAM() {
+  try {
+    const raw = localStorage.getItem(AM_KEY);
+    if (!raw) return {};
+    const d = JSON.parse(raw);
+    if (!d.ts || Date.now() - d.ts > AM_TTL) { localStorage.removeItem(AM_KEY); return {}; }
+    const r = {};
+    if (d.ph) r.ph = d.ph;
+    if (d.em) r.em = d.em;
+    return r;
+  } catch (_) { return {}; }
+}
+
+fbq('init', PIXEL_ID, loadAM());
 fbq('track', 'PageView');
 
 /* ── Helpers ── */
@@ -313,3 +341,40 @@ DV.getAttribution   = getAttribution;
 DV.getOrCreateAnonId = getOrCreateAnonId;
 DV.saveLeadDataLocal = saveLeadDataLocal;
 DV.getLeadDataLocal  = getLeadDataLocal;
+
+DV.trackPurchase = function (product, opts) {
+  /* opts: { event_id, qty, value, phone, name, email } */
+  opts = opts || {};
+  const event_id = opts.event_id || genEventId('pur', product.slug);
+  const qty      = opts.qty   || 1;
+  const value    = opts.value || product.price;
+
+  /* Construir datos de advanced matching en texto plano — el pixel hashea solo */
+  const ud = {};
+  if (opts.phone) ud.ph = normalizePhoneClient(opts.phone);
+  if (opts.name) {
+    const parts = (opts.name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts[0])         ud.fn = parts[0].toLowerCase();
+    if (parts.length > 1) ud.ln = parts.slice(1).join(' ').toLowerCase();
+  }
+  if (opts.email) ud.em = (opts.email || '').toLowerCase().trim();
+
+  /* Re-inicializar pixel con datos del usuario antes de disparar Purchase */
+  if (Object.keys(ud).length) fbq('init', PIXEL_ID, ud);
+
+  /* Client-side pixel Purchase — deduplicado con CAPI via mismo event_id */
+  fbq('track', 'Purchase', {
+    content_name:  product.name,
+    content_ids:   [product.slug],
+    content_type:  'product',
+    value:         value,
+    currency:      'PYG',
+    num_items:     qty,
+  }, { eventID: event_id });
+
+  /* Guardar para advanced matching en visitas futuras */
+  saveAM(opts.phone, opts.email);
+  try { saveLeadDataLocal(opts.phone || '', opts.name || '', opts.email || ''); } catch (_) {}
+
+  return event_id;
+};

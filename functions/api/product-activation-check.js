@@ -146,12 +146,18 @@ export async function onRequestGet({ request, env }) {
           if (entry) activeInExtra = /active\s*:\s*1/.test(entry[0]);
         }
 
+        /* DCANP_GROUP no requiere estar en Home para activar — puede vivir solo en la landing.
+           Detectar por platform en D1 O por señal en el HTML (/api/dcanp-lead). */
+        const isDcanpByPlatform = (product.platform || '').toUpperCase() === 'DCANP_GROUP';
+        const isDcanpByHtml     = landingHtml.includes('/api/dcanp-lead');
+        const homeFailLevel     = (isDcanpByPlatform || isDcanpByHtml) ? 'WARNING' : 'FAIL';
+
         if (!inSlugOrder) {
-          checks.push(check('home', 'Producto en Home', 'FAIL',
+          checks.push(check('home', 'Producto en Home', homeFailLevel,
             `'${slug}' no está en DV_SLUG_ORDER de public/index.html`,
             `Agregar '${slug}' al array DV_SLUG_ORDER y a una colección en COLLECTIONS`));
         } else if (!inCollections) {
-          checks.push(check('home', 'Producto en Home', 'FAIL',
+          checks.push(check('home', 'Producto en Home', homeFailLevel,
             `En DV_SLUG_ORDER ✓ — pero no está en ninguna colección de COLLECTIONS`,
             `Agregar '${slug}' a la colección correspondiente en COLLECTIONS en public/index.html`));
         } else if (!activeInExtra) {
@@ -318,17 +324,11 @@ function verifyLandingHtml(html, slug, price, checks, isDcanpFromD1) {
       hasCityCheck ? null : 'Usar DV.initForm(PRODUCT) o agregar isCityCovered() al submit handler inline'));
   }
 
-  /* ── Modal open button: CTA con href wa.me como fallback (no href="#") ── */
+  /* ── Modal open button: todas las landings usan data-open-modal (DCANP modal flow) ── */
   const hasCtaAttr = html.includes('data-scroll-form') || html.includes('data-open-modal');
-  const hasWaHrefOnCta = (html.includes('data-scroll-form') && html.includes('wa.me/595993471550')) ||
-                         (html.includes('data-open-modal') && html.includes('wa.me/595993471550'));
-  const hasBadHref = /data-scroll-form[^>]{0,100}href="#"/.test(html) || /data-open-modal[^>]{0,100}href="#"/.test(html);
-  const ctaStatus = !hasCtaAttr ? 'FAIL' : hasBadHref ? 'WARNING' : !hasWaHrefOnCta ? 'WARNING' : 'PASS';
-  checks.push(check('modal_open_btn', 'Botón CTA abre modal (fallback WA)', ctaStatus,
-    !hasCtaAttr ? 'No se encontró data-scroll-form ni data-open-modal' :
-      hasBadHref  ? 'CTA tiene href="#" — sin fallback WhatsApp real' :
-      hasWaHrefOnCta ? 'CTA con href wa.me real encontrado' : 'data-scroll-form/open-modal encontrado pero sin href wa.me',
-    ctaStatus !== 'PASS' ? 'Usar <a data-scroll-form href="https://wa.me/595993471550?text=..."> en lugar de <button> o href="#"' : null));
+  checks.push(check('modal_open_btn', 'Botón CTA abre modal', hasCtaAttr ? 'PASS' : 'FAIL',
+    hasCtaAttr ? 'data-open-modal / data-scroll-form encontrado' : 'No se encontró data-scroll-form ni data-open-modal en la landing',
+    hasCtaAttr ? null : 'Agregar data-open-modal al botón CTA principal'));
 
   /* ── Submit confirm button: botón para confirmar el pedido ── */
   const hasSubmitBtn = html.includes('id="modal-submit-btn"') || html.includes("id='modal-submit-btn'") ||
@@ -400,6 +400,10 @@ function result(slug, checks) {
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json', ...CORS },
+    headers: {
+      'Content-Type': 'application/json',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      ...CORS,
+    },
   });
 }

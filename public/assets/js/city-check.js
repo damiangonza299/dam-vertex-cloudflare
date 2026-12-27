@@ -1,7 +1,10 @@
 (function () {
   'use strict';
 
-  var WA_NUMBER = '595993471550';
+  /* Ciudades NO cubiertas por Kangaroo → van a WA_NUMBER_EXTERIOR */
+  var WA_NUMBER_EXTERIOR = '595993471550';
+  /* Ciudades SÍ cubiertas por Kangaroo → van a WA_NUMBER_COVERED (confirmación) */
+  var WA_NUMBER_COVERED  = '595995688352';
 
   var VALID_CITIES = [
     // Alto Paraná
@@ -19,10 +22,12 @@
     'san antonio',
     // Cordillera
     'altos','atira','caacupe','caraguatay','emboscada','eusebio ayala',
-    'itacurubi de la cordillera','loma grande','nueva italia','piribebu',
+    'itacurubi de la cordillera','loma grande','nueva italia','piribebuy',
     'san bernardino','santa elena','tobati','tupacai',
     // Guairá
     'borja','bocayatu','villarrica',
+    // Itapúa
+    'encarnacion',
     // Paraguarí
     'carapegua','escobar','general bernardino caballero',
     'paraguari','pirayu','sapucai','yaguaron',
@@ -61,30 +66,33 @@
 
   var _pendingWaUrl = null;
 
-  /* Intercepta fetch a /api/dcanp-lead y guarda la URL de WA si la ciudad no está cubierta */
+  /* Intercepta fetch a /api/dcanp-lead:
+     - Ciudad cubierta  → WA_NUMBER_COVERED  (confirmación logística)
+     - Ciudad no cubierta → WA_NUMBER_EXTERIOR (flujo interior, igual que antes) */
   var _origFetch = window.fetch.bind(window);
   window.fetch = async function (url, opts) {
     var res = await _origFetch(url, opts);
     if (typeof url === 'string' && url === '/api/dcanp-lead') {
       try {
         var body = JSON.parse((opts && opts.body) || '{}');
-        if (!isCityCovered(body.city)) {
-          _pendingWaUrl = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(buildMsg(body));
-        }
+        var covered = isCityCovered(body.city);
+        var waNumber = covered ? WA_NUMBER_COVERED : WA_NUMBER_EXTERIOR;
+        _pendingWaUrl = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(buildMsg(body));
+        /* Pre-ocultar el div de éxito antes de que el landing pueda mostrarlo
+           → evita el flash blanco antes del redirect a WA */
+        document.querySelectorAll('.dcanp-success').forEach(function(el) {
+          el.style.setProperty('display', 'none', 'important');
+        });
       } catch (_) {}
     }
     return res;
   };
 
-  /* Observa la pantalla de éxito DCANP: si se activa y hay pendiente → redirige a WA.
-     Soporta dos patrones de activación:
-     1. classList.add('visible') en elemento con class="dcanp-success"
-     2. style.display='block'/'flex'/'' en elemento con id="dcanp-success" */
+  /* Observa la pantalla de éxito DCANP: si se activa y hay pendiente → redirige a WA */
   function redirectIfPending(el) {
     if (!_pendingWaUrl) return;
     var url = _pendingWaUrl;
     _pendingWaUrl = null;
-    /* Ocultar el elemento para que el usuario no vea la pantalla de éxito antes del redirect */
     try { el.style.display = 'none'; el.classList.remove('visible'); } catch (_) {}
     window.location.href = url;
   }
@@ -97,7 +105,7 @@
         if (m.attributeName === 'class' && el.classList.contains('dcanp-success') && el.classList.contains('visible')) {
           redirectIfPending(el);
         }
-        /* Patrón 2: #dcanp-success o .dcanp-success con style.display cambiado a visible */
+        /* Patrón 2: .dcanp-success con style.display cambiado a visible */
         if (m.attributeName === 'style') {
           var d = el.style.display;
           if (d && d !== 'none') redirectIfPending(el);
@@ -105,13 +113,11 @@
       });
     });
 
-    /* Observar elementos con class dcanp-success (incluye variantes con prefijo) */
     var byClass = document.querySelectorAll('.dcanp-success');
     byClass.forEach(function (el) {
       obs.observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
     });
 
-    /* Observar elemento con id dcanp-success (patrón antiguo sin clase) */
     var byId = document.getElementById('dcanp-success');
     if (byId && !byId.classList.contains('dcanp-success')) {
       obs.observe(byId, { attributes: true, attributeFilter: ['style'] });
