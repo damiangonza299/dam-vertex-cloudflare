@@ -27,6 +27,7 @@
       'fernando de la mora','fdo de la mora','fdo mora','fernando mora','fdm',
       'limpio','nemby','nembi','villa elisa','mariano roque alonso','mra',
       'ita','ypane','aregua','itaugua','nueva italia central','guarambare',
+      'j augusto saldivar','julian augusto saldivar','augusto saldivar','saldivar',
       'juan de mena','ypacarai','villeta','san antonio',
     ],
     'cordillera': [
