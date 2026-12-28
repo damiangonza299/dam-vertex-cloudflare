@@ -7,7 +7,7 @@
   <link rel="dns-prefetch" href="https://connect.facebook.net">
   <link rel="preconnect" href="https://ov-1d104299d2a447049cdc73700c9309f7.ecs.us-west-2.on.aws">
   <link rel="icon" href="/favicon.ico">
-  <link rel="preload" as="image" href="/tabla-picar-marmol-natural/tabla-natural-hero.webp" imagesrcset="/tabla-picar-marmol-natural/tabla-natural-hero-480w.webp 480w, /tabla-picar-marmol-natural/tabla-natural-hero.webp 900w" imagesizes="(max-width: 700px) 92vw, 420px" fetchpriority="high">
+  <link rel="preload" as="image" href="/tabla-picar-marmol-natural/tabla-natural-hero-v2.webp" imagesrcset="/tabla-picar-marmol-natural/tabla-natural-hero-640w-v2.webp 640w, /tabla-picar-marmol-natural/tabla-natural-hero-v2.webp 1080w" imagesizes="(max-width: 700px) calc(100vw - 32px), 420px" fetchpriority="high">
   <link rel="preload" href="/assets/js/tracking.js?v=74" as="script">
   <meta name="description" content="Tabla de piedra natural para picar y servir, en gris, negro o beige. Envío gratis y pagás al recibir en Paraguay. Gs. 159.000.">
   <title>Tabla de Picar Mármol Natural Premium — Dam Vertex</title>
@@ -19,7 +19,7 @@
   <meta property="og:description" content="Un solo cambio puede transformar tu cocina. Elegí la tuya: gris, negra o beige. Envío gratis y pagás al recibir." />
   <meta property="og:url" content="https://damvertex.com/tabla-picar-marmol-natural/" />
   <meta property="og:type" content="website" />
-  <meta property="og:image" content="https://damvertex.com/tabla-picar-marmol-natural/tabla-natural-hero.webp" />
+  <meta property="og:image" content="https://damvertex.com/tabla-picar-marmol-natural/tabla-natural-hero-v2.webp" />
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -140,7 +140,7 @@
     .hero-dep { background: linear-gradient(180deg, #faf6ee 0%, var(--dep-cream) 100%); padding: clamp(16px,4vw,40px) clamp(20px,5vw,64px) clamp(28px,5vw,48px); }
     .hero-dep__inner { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; max-width: 1080px; margin: 0 auto; }
     .hero-dep__media { max-width: 420px; margin: 0 auto; width: 100%; }
-    .hero-dep__img { width: 100%; height: auto; display: block; border-radius: 16px; aspect-ratio: 900/715; object-fit: cover; background: var(--dep-card2); }
+    .hero-dep__img { width: 100%; height: auto; display: block; border-radius: 16px; aspect-ratio: 1/1; object-fit: cover; background: var(--dep-card2); }
 
     .eyebrow-dep { font-size: 11px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--dep-pink-dk); margin: 0 0 12px; }
     .hero-dep__h { font-size: clamp(28px,5vw,44px); font-weight: 800; line-height: 1.14; letter-spacing: -.01em; color: var(--dep-text); margin: 0 0 12px; }
@@ -460,6 +460,14 @@
       .hero-dep__media { order: -1; max-width: 100%; }
       .hero-dep { padding: 10px 16px 20px; }
       .hero-dep .btn-primary { max-width: 100%; }
+      /* Portada 1:1: espacios más chicos para que precio y colores entren en la primera pantalla */
+      .hero-dep__inner { gap: 12px; }
+      .hero-dep__h { margin-bottom: 6px; }
+      .hero-dep__sub { line-height: 1.45; margin-bottom: 8px; }
+      .hero-dep .price-savings-top { margin-bottom: 2px; }
+      .hero-dep .price-block { margin-bottom: 0; }
+      .color-pick { margin-top: 8px; }
+      .color-pick__label { margin-bottom: 6px; }
     }
     .btn-ver-coleccion { display: block; margin-top: 20px; padding: 12px 24px; background: #dc2626; color: #ffffff; font-weight: 700; font-size: 14px; border-radius: 8px; text-decoration: none; text-align: center; white-space: nowrap; }
   </style>
@@ -487,15 +495,15 @@
   <div class="hero-dep__inner">
 
     <div class="hero-dep__media">
-      <img src="/tabla-picar-marmol-natural/tabla-natural-hero.webp"
-           srcset="/tabla-picar-marmol-natural/tabla-natural-hero-480w.webp 480w, /tabla-picar-marmol-natural/tabla-natural-hero.webp 900w"
-           sizes="(max-width: 700px) 92vw, 420px"
+      <img src="/tabla-picar-marmol-natural/tabla-natural-hero-v2.webp"
+           srcset="/tabla-picar-marmol-natural/tabla-natural-hero-640w-v2.webp 640w, /tabla-picar-marmol-natural/tabla-natural-hero-v2.webp 1080w"
+           sizes="(max-width: 700px) calc(100vw - 32px), 420px"
            alt="Tres tablas de piedra natural: beige, gris y negra"
            class="hero-dep__img"
            loading="eager"
            fetchpriority="high"
            decoding="async"
-           width="900" height="715">
+           width="1080" height="1080">
     </div>
 
     <div>
@@ -509,9 +517,9 @@
       <div class="color-pick">
         <p class="color-pick__label" id="color-label">Elegí tu color: <span id="color-current">Gris</span></p>
         <div class="color-pick__row" role="radiogroup" aria-labelledby="color-label">
-          <button type="button" class="color-pick__btn" role="radio" aria-checked="true" data-color="Gris"><img src="/tabla-picar-marmol-natural/tabla-natural-gris.webp" alt="Tabla de piedra natural color gris" decoding="async" width="480" height="480">Gris</button>
-          <button type="button" class="color-pick__btn" role="radio" aria-checked="false" data-color="Negro"><img src="/tabla-picar-marmol-natural/tabla-natural-negro.webp" alt="Tabla de piedra natural color negro" decoding="async" width="480" height="480">Negro</button>
-          <button type="button" class="color-pick__btn" role="radio" aria-checked="false" data-color="Beige"><img src="/tabla-picar-marmol-natural/tabla-natural-beige.webp" alt="Tabla de piedra natural color beige" decoding="async" width="480" height="480">Beige</button>
+          <button type="button" class="color-pick__btn" role="radio" aria-checked="true" data-color="Gris"><img src="/tabla-picar-marmol-natural/tabla-natural-gris-v2.webp" srcset="/tabla-picar-marmol-natural/tabla-natural-gris-640w-v2.webp 640w, /tabla-picar-marmol-natural/tabla-natural-gris-v2.webp 1080w" sizes="(max-width: 700px) 30vw, 165px" alt="Tabla de piedra natural color gris" decoding="async" width="1080" height="1080">Gris</button>
+          <button type="button" class="color-pick__btn" role="radio" aria-checked="false" data-color="Negro"><img src="/tabla-picar-marmol-natural/tabla-natural-negro-v2.webp" srcset="/tabla-picar-marmol-natural/tabla-natural-negro-640w-v2.webp 640w, /tabla-picar-marmol-natural/tabla-natural-negro-v2.webp 1080w" sizes="(max-width: 700px) 30vw, 165px" alt="Tabla de piedra natural color negro" decoding="async" width="1080" height="1080">Negro</button>
+          <button type="button" class="color-pick__btn" role="radio" aria-checked="false" data-color="Beige"><img src="/tabla-picar-marmol-natural/tabla-natural-beige-v2.webp" srcset="/tabla-picar-marmol-natural/tabla-natural-beige-640w-v2.webp 640w, /tabla-picar-marmol-natural/tabla-natural-beige-v2.webp 1080w" sizes="(max-width: 700px) 30vw, 165px" alt="Tabla de piedra natural color beige" decoding="async" width="1080" height="1080">Beige</button>
         </div>
       </div>
 
@@ -550,7 +558,7 @@
         <figcaption><strong>Tabla común</strong>Se raya, se oscurece y terminás guardándola.</figcaption>
       </figure>
       <figure class="ad-ok">
-        <img src="/tabla-picar-marmol-natural/tabla-natural-despues.webp" alt="Tabla de piedra natural gris" loading="lazy" decoding="async" width="444" height="406">
+        <img src="/tabla-picar-marmol-natural/tabla-natural-gris-v2.webp" alt="Tabla de piedra natural gris" loading="lazy" decoding="async" width="1080" height="1080">
         <figcaption><strong>Piedra natural</strong>La usás, la lavás y la dejás a la vista.</figcaption>
       </figure>
     </div>
@@ -890,7 +898,7 @@
       html += '<div class="unit-colors" role="radiogroup" aria-label="Color de la unidad ' + u + '">'
         + (qty > 1 ? '<span class="unit-colors__unit">Unidad ' + u + '</span>' : '')
         + '<div class="unit-colors__row">'
-        + COLORES.map(c => '<label class="unit-color"><input type="radio" name="variant_' + u + '" value="' + c + '"><img src="/tabla-picar-marmol-natural/tabla-natural-' + c.toLowerCase() + '.webp" alt="" width="30" height="30">' + c + '</label>').join('')
+        + COLORES.map(c => '<label class="unit-color"><input type="radio" name="variant_' + u + '" value="' + c + '"><img src="/tabla-picar-marmol-natural/tabla-natural-' + c.toLowerCase() + '-640w-v2.webp" alt="" width="30" height="30">' + c + '</label>').join('')
         + '</div></div>';
     }
     wrap.innerHTML = html;
