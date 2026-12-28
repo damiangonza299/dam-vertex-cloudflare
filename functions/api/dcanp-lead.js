@@ -270,6 +270,12 @@ function cleanCityInput(raw) {
   return raw.split(/[,\-]|zona |barrio |sector |b°/i)[0].trim();
 }
 
+/* Texto de relleno de un desplegable, cargado por el autocompletado del navegador
+   (misma regla que isPlaceholderCity en public/assets/js/city-check.js). */
+function isPlaceholderCity(raw) {
+  const t = (raw || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  return /^[^a-z0-9]*(seleccion(a|e|ar|en)?|select|elegi|elegir|elige|elija|escoge|escoja|escoger|choose)( |$)|^((tu|mi|su) )?ciudad$/.test(t);
+}
 function normalizeCity(raw) {
   if (!raw) return raw;
   const cleaned = cleanCityInput(raw);
@@ -301,7 +307,10 @@ export async function onRequestPost({ request, env, waitUntil }) {
 
     const sanitize = (s, maxLen) => (s || '').toString().replace(/[<>"'\\/]/g, '').trim().slice(0, maxLen);
     const safeName  = sanitize(name, 100);
-    const safeCity  = normalizeCity(sanitize(city, 100)) || sanitize(city, 100).trim();
+    /* Relleno: el pedido se registra igual, sin inventar ciudad (D1 y Meta van vacíos) */
+    const cityIsPlaceholder = isPlaceholderCity(city);
+    const safeCity  = cityIsPlaceholder ? '' : (normalizeCity(sanitize(city, 100)) || sanitize(city, 100).trim());
+    const cityShown = cityIsPlaceholder ? '(no especificada)' : safeCity; /* Telegram y Sheets */
     const shortName = PRODUCT_SHORT_NAMES[(product_slug || '').trim()];
     const safeProd  = shortName || sanitize(product_name || product_slug, 100);
     const sheetProd = PRODUCT_DCAMP_GROUP_NAMES[(product_slug || '').trim()] || safeProd;
@@ -366,7 +375,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
           `Producto: ${TELEGRAM_ONLY_NAMES[(product_slug || '').trim()] || safeProd}`,
           `Nombre: ${safeName}`,
           `Teléfono: ${phoneTrim}`,
-          ...(safeCity ? [`Ciudad: ${safeCity}`] : []),
+          ...(cityShown ? [`Ciudad: ${cityShown}`] : []),
           ...(safeCity && CITY_TO_DEPT[safeCity] ? [`Departamento: ${CITY_TO_DEPT[safeCity]}`] : []),
           ...(street ? [`Calle: ${sanitize(street, 150)}`] : []),
           ...(referencia ? [`Referencia: ${sanitize(referencia, 150)}`] : []),
@@ -509,7 +518,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       fecha:      new Date().toLocaleString('es-PY'),
       nombre:     safeName,
       telefono:   phone.trim(),
-      ciudad:     safeCity,
+      ciudad:     cityShown,
       producto:   sheetProd,
       cantidad:   qty,
       referencia: referencia ? sanitize(referencia, 150) : '',
