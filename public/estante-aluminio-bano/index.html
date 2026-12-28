@@ -444,6 +444,7 @@
             <div>Confirmar pedido</div>
             <div style="font-size:12px;font-weight:800;margin-top:3px;letter-spacing:.03em;">✓ Garantía de 90 días</div>
           </button>
+          <p id="dcanp-send-error" role="alert" style="display:none;background:#fdecea;border:1px solid #c0392b;color:#8e2a1e;border-radius:8px;padding:11px 12px;font-size:13px;font-weight:600;line-height:1.45;margin-top:10px;"></p>
         </div>
       </form>
     </div>
@@ -497,7 +498,7 @@
 <!-- Scripts -->
 <script src="/assets/js/tracking.js?v=74" defer></script>
 <script src="/assets/js/dcanp-cities.js?v=1" defer></script>
-<script src="/assets/js/city-check.js?v=10" defer></script>
+<script src="/assets/js/city-check.js?v=11" defer></script>
 <script defer src="/assets/js/insync.js?v=4"></script>
 
 <script defer>
@@ -611,6 +612,10 @@
         data.fbc = client.fbc || null;
       } catch (_) {}
 
+      const sendError = document.getElementById('dcanp-send-error');
+      if (sendError) sendError.style.display = 'none';
+      const submitHTML = submitBtn.innerHTML;
+      let sent = false;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Enviando...';
       try {
@@ -619,18 +624,29 @@
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify(data),
         });
+        sent = res.ok;
         await res.json().catch(() => ({}));
       } catch (err) {
         console.error('DCANP_SUBMIT_ERROR', err?.message);
       }
-      /* Pantalla de agradecimiento — NO abre WhatsApp, siempre se muestra
-         (best-effort: si /api/dcanp-lead falla en red, igual mostramos éxito
-         porque el pedido pudo haber llegado por Telegram/Sheets en background;
-         el endpoint mismo responde { ok:true } salvo error de validación). */
+      /* Si el pedido no llegó al servidor, avisar y dejar el formulario cargado:
+         nunca mostrar "recibido" sin confirmación. */
+      if (!sent) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = submitHTML;
+        if (sendError) {
+          sendError.textContent = 'No pudimos enviar tu pedido. Revisá tu conexión y tocá de nuevo "Confirmar pedido". Tus datos siguen cargados.';
+          sendError.style.display = 'block';
+          sendError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+      /* Pedido confirmado por el servidor: al activar esta pantalla, city-check.js
+         redirige a WhatsApp según la ciudad. */
       formWrap.style.display = 'none';
       successBox.classList.add('visible');
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Confirmar pedido';
+      submitBtn.innerHTML = submitHTML;
     });
   });
 </script>

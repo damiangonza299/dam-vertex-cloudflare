@@ -6,46 +6,117 @@
   /* Ciudades SÍ cubiertas por Kangaroo → van a WA_NUMBER_COVERED (confirmación) */
   var WA_NUMBER_COVERED  = '595995688352';
 
-  var VALID_CITIES = [
-    // Alto Paraná
-    'ciudad del este','colonia iguazu','hernan darias','juan leon mallorquin',
-    'minga iguazu','presidente franco','san alberto','santa rita iguazu',
-    // Amambay
-    'pedro juan caballero',
-    // Caaguazú
-    'caaguazu','coronel oviedo','felix perez cardoso','mauricio jose troche',
-    'natalicio talavera','repatriacion','san jose de los arroyos','yataiti del norte',
-    // Central
-    'asuncion','luque','san lorenzo','capiata','lambare','fernando de la mora',
-    'limpio','nemby','villa elisa','mariano roque alonso','ita','ypane','aregua',
-    'itaugua','nueva italia central','guarambare','juan de mena','ypacarai','villeta',
-    'san antonio',
-    // Cordillera
-    'altos','atira','caacupe','caraguatay','emboscada','eusebio ayala',
-    'itacurubi de la cordillera','loma grande','nueva italia','piribebuy',
-    'san bernardino','santa elena','tobati','tupacai',
-    // Guairá
-    'borja','bocayatu','villarrica',
-    // Itapúa
-    'encarnacion',
-    // Paraguarí
-    'carapegua','escobar','general bernardino caballero',
-    'paraguari','pirayu','sapucai','yaguaron',
-    // Presidente Hayes
-    'benjamin aceval','remansito','villa hayes',
-  ];
+  /* Ciudades cubiertas, por departamento. Incluye grafías viejas y correctas
+     de la misma ciudad, y abreviaturas inequívocas. */
+  var VALID_CITIES = {
+    'alto parana': [
+      'ciudad del este','cde','colonia iguazu','colonia yguazu','yguazu',
+      'hernan darias','hernandarias','juan leon mallorquin',
+      'minga iguazu','minga guazu','presidente franco','pdte franco','pfranco',
+      'san alberto','santa rita iguazu','santa rita',
+    ],
+    'amambay': ['pedro juan caballero','pjc'],
+    'caaguazu': [
+      'caaguazu','coronel oviedo','cnel oviedo','oviedo',
+      'felix perez cardoso','felix perez cardozo','mauricio jose troche',
+      'natalicio talavera','repatriacion','san jose de los arroyos',
+      'yataiti del norte','yataity del norte',
+    ],
+    'central': [
+      'asuncion','asu','luque','san lorenzo','capiata','lambare','lamb',
+      'fernando de la mora','fdo de la mora','fdo mora','fernando mora','fdm',
+      'limpio','nemby','nembi','villa elisa','mariano roque alonso','mra',
+      'ita','ypane','aregua','itaugua','nueva italia central','guarambare',
+      'juan de mena','ypacarai','villeta','san antonio',
+    ],
+    'cordillera': [
+      'altos','atira','atyra','caacupe','caraguatay','karaguatay','emboscada',
+      'eusebio ayala','itacurubi de la cordillera','loma grande','nueva italia',
+      'piribebuy','san bernardino','san berni','santa elena','tobati','tupacai',
+    ],
+    'guaira': ['borja','bocayatu','mbocayaty','villarrica'],
+    'itapua': ['encarnacion'],
+    'paraguari': [
+      'carapegua','escobar','general bernardino caballero','gral bernardino caballero',
+      'paraguari','pirayu','sapucai','yaguaron',
+    ],
+    'presidente hayes': ['benjamin aceval','remansito','villa hayes'],
+  };
+
+  /* Ciudades que la gente ubica también en otro departamento */
+  var ALSO_IN = {
+    'juan de mena': 'cordillera', 'ypacarai': 'cordillera', 'nueva italia': 'central',
+    'felix perez cardoso': 'guaira', 'felix perez cardozo': 'guaira',
+    'natalicio talavera': 'guaira', 'yataiti del norte': 'san pedro', 'yataity del norte': 'san pedro',
+  };
+
+  /* Lo que puede acompañar a la ciudad ("San Lorenzo, Central"). '' = país, no filtra. */
+  var PLACES = { 'paraguay': '', 'py': '', 'asuncion': 'central', 'gran asuncion': 'central',
+    'capital': 'central', 'pdte hayes': 'presidente hayes', 'chaco': 'presidente hayes' };
+  ['alto paraguay','alto parana','amambay','boqueron','caaguazu','caazapa','canindeyu','central',
+   'concepcion','cordillera','guaira','itapua','misiones','neembucu','paraguari',
+   'presidente hayes','san pedro'].forEach(function (d) { PLACES[d] = d; });
+  /* Más largo primero: "gran asuncion" antes que "asuncion" */
+  var PLACE_KEYS = Object.keys(PLACES).sort(function (a, b) { return b.length - a.length; });
+
+  var CITY_DEPTS = {};
+  Object.keys(VALID_CITIES).forEach(function (dept) {
+    VALID_CITIES[dept].forEach(function (c) { CITY_DEPTS[c] = [dept].concat(ALSO_IN[c] || []); });
+  });
+  function deptsOf(name) {
+    return Object.prototype.hasOwnProperty.call(CITY_DEPTS, name) ? CITY_DEPTS[name] : null;
+  }
 
   function normalizeCity(str) {
     if (!str) return '';
-    return str.toLowerCase()
-      .normalize('NFD').replace(/[̀-ͯ]/g, '')
-      .trim().replace(/\s+/g, ' ');
+    return String(str).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/\./g, ' ')
+      .replace(/\s+/g, ' ').trim();
   }
 
+  /* Quita departamentos/país del final hasta llegar a una ciudad conocida.
+     "san lorenzo central paraguay" → { rest: 'san lorenzo', depts: ['central'] } */
+  function stripPlaces(text) {
+    var rest = text, depts = [], found = true;
+    while (rest && !deptsOf(rest) && found) {
+      found = false;
+      for (var i = 0; i < PLACE_KEYS.length; i++) {
+        var k = PLACE_KEYS[i];
+        if (rest === k || rest.slice(-(k.length + 1)) === ' ' + k) {
+          if (PLACES[k]) depts.push(PLACES[k]);
+          rest = rest.slice(0, rest.length - k.length).trim()
+            .replace(/(^| )(departamento|depto|dpto)( del?)?$/, '').trim();
+          found = true;
+          break;
+        }
+      }
+    }
+    return { rest: rest, depts: depts };
+  }
+
+  /* Cubierta solo si la ciudad coincide entera; nunca por parecido o parte del
+     texto. Lo que viene después de coma, guion, barra o paréntesis tiene que ser
+     un departamento (o país) y corresponder a esa ciudad. */
   function isCityCovered(city) {
-    if (!city) return false;
-    var n = normalizeCity(city);
-    return VALID_CITIES.some(function (c) { return normalizeCity(c) === n; });
+    var parts = normalizeCity(city).split(/[,;\/()\-\u2013\u2014]+/)
+      .map(function (s) { return s.trim(); }).filter(Boolean);
+    if (!parts.length) return false;
+    var first = stripPlaces(parts[0]);
+    var allowed = deptsOf(first.rest);
+    if (!allowed) return false;
+    var named = first.depts;
+    for (var i = 1; i < parts.length; i++) {
+      var place = parts[i].replace(/^(departamento|depto|dpto)( del?)? /, '');
+      if (Object.prototype.hasOwnProperty.call(PLACES, place)) {
+        if (PLACES[place]) named.push(PLACES[place]);
+        continue;
+      }
+      var q = stripPlaces(place);
+      if (q.rest) return false;
+      named = named.concat(q.depts);
+    }
+    return named.every(function (d) { return allowed.indexOf(d) !== -1; });
   }
 
   function buildMsg(body) {
