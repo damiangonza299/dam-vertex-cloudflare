@@ -24,6 +24,12 @@ const PRODUCT_SHORT_NAMES = {
   'camisilla-modeladora':            'Camisa Modeladora',
 };
 
+/* Nombre que se ve únicamente en el mensaje de Telegram. PRODUCT_SHORT_NAMES
+   también viaja a D1 y a Meta (content_name), por eso va aparte. */
+const TELEGRAM_ONLY_NAMES = {
+  'tabla-picar-marmol-natural': 'Tabla de mármol natural',
+};
+
 /* Nombres exactos Kangaroo (DCAMP GROUP) — solo para Google Sheets.
    Si el slug no está acá, cae a safeProd (Telegram name o product_name). */
 const PRODUCT_DCAMP_GROUP_NAMES = {
@@ -126,7 +132,7 @@ const PRODUCT_DCAMP_GROUP_NAMES = {
   'mini-nebulizador-portatil':       '🔵MINI NEBULIZADOR PORTATIL',
   'tren-magico-navidad':             '🔵Tren Mágico EXPRESS de Navidad',
   'tabla-picar-marmol-ovalado':      'TABLA DE PICAR DE MARMOL OVALADO 38X27CM',
-  'tabla-picar-marmol-natural':      'TABLA DE PICAR DE MARMOL NATURAL',
+  'tabla-picar-marmol-natural':      'TABLA DE PICAR DE MÁRMOL NATURAL',
   'maquina-peladora-electrica':      '🔵✅Máquina Peladora Eléctrica',
   'secador-zapatos-portatil':        '🔵SECADOR DE ZAPATOS PORTATIL',
   'proyector-led-navideno':          '🔵✅Proyector LED Navideño con 12 Diseños Mágicos',
@@ -357,7 +363,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
         const text = [
           isDuplicate ? '⚠️ POSIBLE DUPLICADO — NUEVO PEDIDO DAM VERTEX ✅' : 'NUEVO PEDIDO DAM VERTEX ✅',
           `Total: Gs. ${fmtNum(effectiveAmount)}${express ? ' (express incluido)' : ''}`,
-          `Producto: ${safeProd}`,
+          `Producto: ${TELEGRAM_ONLY_NAMES[(product_slug || '').trim()] || safeProd}`,
           `Nombre: ${safeName}`,
           `Teléfono: ${phoneTrim}`,
           ...(safeCity ? [`Ciudad: ${safeCity}`] : []),
