@@ -965,9 +965,18 @@
         return;
       }
       try { DV.saveLeadDataLocal(data.phone, data.name, data.invoice_email || ''); } catch (_) {}
-      if (formWrap) formWrap.style.display = 'none';
-      if (successBox) successBox.classList.add('visible');
-      if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'Confirmar pedido'; }
+      /* Directo a WhatsApp: el formulario queda quieto con "Enviando..." hasta que se abre,
+         sin cuadro vacío. La clase 'visible' es la señal que usa city-check.js para abrir
+         WhatsApp; la caja solo se ve si ese archivo no cargó. */
+      successBox.classList.add('visible');
+      if (getComputedStyle(successBox).display !== 'none') formWrap.style.display = 'none';
+      setTimeout(function() { if (submitBtn.disabled) submitBtn.textContent = 'Pedido enviado ✓'; }, 5000);
+      /* Si vuelve atrás desde WhatsApp, el formulario queda listo de nuevo. */
+      window.addEventListener('pageshow', function(ev) {
+        if (!ev.persisted) return;
+        submitBtn.disabled = false; submitBtn.textContent = 'Confirmar pedido';
+        document.getElementById('order-modal').style.display = 'none'; document.body.style.overflow = '';
+      }, { once: true });
     });
   });
 </script>

@@ -643,10 +643,18 @@
       }
       /* Pedido confirmado por el servidor: al activar esta pantalla, city-check.js
          redirige a WhatsApp según la ciudad. */
-      formWrap.style.display = 'none';
+      /* Directo a WhatsApp: el formulario queda quieto con "Enviando..." hasta que se abre,
+         sin cuadro vacío. La clase 'visible' es la señal que usa city-check.js para abrir
+         WhatsApp; la caja solo se ve si ese archivo no cargó. */
       successBox.classList.add('visible');
-      submitBtn.disabled = false;
-      submitBtn.innerHTML = submitHTML;
+      if (getComputedStyle(successBox).display !== 'none') formWrap.style.display = 'none';
+      setTimeout(function() { if (submitBtn.disabled) submitBtn.textContent = 'Pedido enviado ✓'; }, 5000);
+      /* Si vuelve atrás desde WhatsApp, el formulario queda listo de nuevo. */
+      window.addEventListener('pageshow', function(ev) {
+        if (!ev.persisted) return;
+        submitBtn.disabled = false; submitBtn.innerHTML = submitHTML;
+        closeModal();
+      }, { once: true });
     });
   });
 </script>
