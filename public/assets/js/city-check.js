@@ -122,34 +122,11 @@
 
   /* Texto de relleno de un desplegable ("Selecciona una opción", "Elegí tu ciudad").
      Ninguna landing lo tiene: lo escribe el autocompletado del navegador cuando la
-     dirección guardada en el teléfono quedó mal cargada desde otra página. */
+     dirección guardada en el teléfono quedó mal cargada desde otra página.
+     Nunca frena el pedido (decisión de DAM): solo evita mostrar ese texto como ciudad. */
   function isPlaceholderCity(city) {
     return /^[^a-z0-9]*(seleccion(a|e|ar|en)?|select|elegi|elegir|elige|elija|escoge|escoja|escoger|choose)( |$)|^((tu|mi|su) )?ciudad$/.test(normalizeCity(city));
   }
-
-  /* Antes de que la landing procese el envío: si la ciudad es texto de relleno,
-     vaciar el campo y pedirla. El resto del formulario queda como estaba. */
-  document.addEventListener('submit', function (e) {
-    var form = e.target;
-    var input = form && form.querySelector ? form.querySelector('input[name="city"]') : null;
-    if (!input || !isPlaceholderCity(input.value)) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    input.value = '';
-    var msg = form.querySelector('.city-fill-error');
-    if (!msg) {
-      msg = document.createElement('p');
-      msg.className = 'city-fill-error';
-      msg.setAttribute('role', 'alert');
-      msg.style.cssText = 'color:#c0392b;font-size:13px;font-weight:700;margin:4px 0 0;';
-      msg.textContent = 'Escribí el nombre de tu ciudad para confirmar el pedido.';
-      input.insertAdjacentElement('afterend', msg);
-      input.addEventListener('input', function () { if (input.value) msg.style.display = 'none'; });
-    }
-    msg.style.display = 'block';
-    input.focus({ preventScroll: true });
-    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }, true);
 
   function buildMsg(body) {
     var city = (body.city || '').trim();
