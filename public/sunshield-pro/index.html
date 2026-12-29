@@ -153,38 +153,43 @@
     }
 
     /* ══ MODAL — todo bajo #order-modal para que styles.min.css no lo pise ══ */
-    #order-modal { display: none; position: fixed; inset: 0; z-index: 1000; align-items: flex-start; justify-content: center; padding: 16px; overflow-y: auto; background: rgba(6,20,40,.78); }
+    #order-modal { display: none; position: fixed; inset: 0; z-index: 1000; align-items: flex-start; justify-content: center; padding: 10px; overflow-y: auto; background: rgba(6,20,40,.78); }
     #order-modal.active { display: flex; }
-    #order-modal .modal-box { position: relative; background: #fffdf8; border: 0; border-radius: 16px; width: 100%; max-width: 440px; margin: auto; padding: 24px 18px; color: var(--sp-navy); }
-    #order-modal .modal-close { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #efe8d8; color: var(--sp-navy); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-    #order-modal .modal-title { font-size: 21px; font-weight: 900; color: var(--sp-navy); margin: 0 0 4px; padding-right: 44px; line-height: 1.2; }
-    #order-modal .modal-step { font-size: 14px; font-weight: 700; color: var(--sp-green); margin: 0 0 18px; line-height: 1.4; }
+    #order-modal .modal-box { position: relative; background: #fffdf8; border: 0; border-radius: 16px; width: 100%; max-width: 440px; margin: auto; padding: 14px 14px 16px; color: var(--sp-navy); }
+    #order-modal .modal-close { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; border: 5px solid #fffdf8; border-radius: 50%; background: #efe8d8; color: var(--sp-navy); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    #order-modal .modal-title { font-size: 19px; font-weight: 900; color: var(--sp-navy); margin: 0 0 2px; padding-right: 44px; line-height: 1.2; }
+    #order-modal .modal-step { font-size: 14px; font-weight: 700; color: var(--sp-green); margin: 0 0 10px; line-height: 1.3; }
     #order-modal .modal-section-label { display: block; font-size: 14px; font-weight: 800; color: var(--sp-navy); margin: 0 0 10px; text-transform: none; letter-spacing: 0; }
-    #order-modal .offer-options { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
-    #order-modal .offer-option { position: relative; display: block; background: #fff; border: 2px solid var(--sp-line); border-radius: 12px; padding: 11px 12px; cursor: pointer; }
+    #order-modal .offer-options { display: flex; flex-direction: column; gap: 6px; margin: 0 0 10px; }
+    #order-modal .offer-option { position: relative; display: block; background: #fff; border: 2px solid var(--sp-line); border-radius: 11px; padding: 0; cursor: pointer; touch-action: manipulation; }
     #order-modal .offer-option input { position: absolute; opacity: 0; pointer-events: none; }
     #order-modal .offer-option.selected { border-color: var(--sp-amber); background: #fff5e4; }
     #order-modal .offer-option:focus-within { outline: 2px solid var(--sp-navy); outline-offset: 1px; }
-    #order-modal .offer-content { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
-    #order-modal .offer-qty { display: block; font-size: 17px; font-weight: 800; color: #a34700; line-height: 1.25; }
-    #order-modal .offer-qty b { display: block; font-size: 18px; font-weight: 900; color: var(--sp-navy); }
+    #order-modal .offer-content { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap; min-height: 48px; padding: 5px 10px; }
+    #order-modal #offer-mas label { display: block; cursor: pointer; }
+    #order-modal .sp-step { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 12px 8px; }
+    #order-modal .sp-step[hidden] { display: none; }
+    #order-modal .sp-step button { width: 48px; height: 44px; border: 0; border-radius: 10px; background: var(--sp-navy); color: #fff; font-family: inherit; font-size: 24px; font-weight: 900; line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    #order-modal .sp-step button[aria-disabled="true"] { background: #dfe3e9; color: #5d6877; cursor: default; }
+    #order-modal .sp-step button:focus-visible { outline: 3px solid var(--sp-amber); outline-offset: 2px; }
+    #order-modal .sp-step output { min-width: 112px; text-align: center; font-size: 17px; font-weight: 900; line-height: 1.2; color: var(--sp-navy); }
+    #order-modal .sp-step output span { display: block; font-size: 14px; font-weight: 700; color: #a34700; }
+    #order-modal .offer-qty { display: block; font-size: 14px; font-weight: 700; color: #a34700; line-height: 1.25; }
+    #order-modal .offer-qty b { font-size: 15px; font-weight: 900; color: var(--sp-navy); }
     #order-modal .offer-prices { display: block; text-align: right; }
-    #order-modal .offer-price { display: block; font-size: 17px; font-weight: 900; color: var(--sp-navy); white-space: nowrap; }
-    #order-modal .offer-compare { display: block; font-size: 13px; color: var(--sp-dim); text-decoration: line-through; white-space: nowrap; }
-    #order-modal .offer-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 5px; }
-    #order-modal .offer-saving { font-size: 13px; font-weight: 800; color: var(--sp-green); margin: 0; }
-    #order-modal .offer-badge { position: static; font-size: 12px; font-weight: 800; line-height: 1.3; padding: 3px 9px; border-radius: 99px; background: var(--sp-amber); color: var(--sp-navy); }
-    #order-modal .offer-badge--best { background: var(--sp-green); color: #fff; }
-    #order-modal .modal-form { display: flex; flex-direction: column; gap: 10px; }
-    #order-modal .form-group label { display: block; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 700; color: var(--sp-navy); margin: 0 0 5px; }
+    #order-modal .offer-price { display: block; font-size: 16px; font-weight: 900; color: var(--sp-navy); white-space: nowrap; }
+    #order-modal .offer-compare { display: block; font-size: 14px; line-height: 1.2; color: var(--sp-dim); text-decoration: line-through; white-space: nowrap; }
+    #order-modal .offer-saving { display: block; font-size: 14px; font-weight: 800; color: var(--sp-green); margin: 0; }
+    #order-modal .modal-form { display: flex; flex-direction: column; gap: 8px; }
+    #order-modal .form-group label { display: block; text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 700; line-height: 1.25; color: var(--sp-navy); margin: 0 0 3px; }
     #order-modal .form-group label span { color: var(--sp-dim); font-weight: 500; text-transform: none; letter-spacing: 0; }
-    #order-modal .form-group input { width: 100%; background: #fff; border: 1px solid rgba(11,37,69,.35); border-radius: 9px; color: var(--sp-navy); font-family: inherit; font-size: 16px; padding: 11px 12px; }
+    #order-modal .form-group input { width: 100%; background: #fff; border: 1px solid rgba(11,37,69,.35); border-radius: 9px; color: var(--sp-navy); font-family: inherit; font-size: 16px; line-height: 1.3; min-height: 44px; padding: 9px 12px; }
     #order-modal .form-group input::placeholder { color: #6b7686; }
-    #order-modal .upsell-block { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--sp-line); border-radius: 10px; padding: 11px 12px; margin: 0; cursor: pointer; }
+    #order-modal .upsell-block { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--sp-line); border-radius: 10px; min-height: 48px; padding: 5px 12px; margin: 0; cursor: pointer; }
     #order-modal .upsell-block input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--sp-navy); }
     #order-modal .upsell-title { display: block; font-size: 14px; font-weight: 800; color: var(--sp-navy); }
-    #order-modal .upsell-sub { display: block; font-size: 13px; color: var(--sp-dim); }
-    #order-modal .sp-resumen { background: var(--sp-navy); color: #fff; border-radius: 12px; padding: 13px 14px; text-align: center; font-size: 14px; line-height: 1.4; margin: 6px 0 0; }
+    #order-modal .upsell-sub { display: block; font-size: 14px; line-height: 1.25; color: var(--sp-dim); }
+    #order-modal .sp-resumen { background: var(--sp-navy); color: #fff; border-radius: 12px; padding: 9px 12px; text-align: center; font-size: 15px; line-height: 1.35; margin: 0; }
     #order-modal .sp-resumen b { display: block; font-size: 18px; font-weight: 900; color: var(--sp-amber); }
     #order-modal .sp-resumen span { white-space: nowrap; }
     #order-modal .sp-err { display: none; color: #b3261e; font-size: 13px; font-weight: 700; line-height: 1.45; margin-top: 6px; }
@@ -347,34 +352,30 @@
   <div class="modal-box">
     <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar">✕</button>
     <h2 class="modal-title" id="modal-title-sp">Elegí cuántos paquetes</h2>
-    <p class="modal-step">Cada paquete trae 2 parasoles. Envío gratis, pagás al recibir.</p>
+    <p class="modal-step">Cada paquete trae 2. Pagás al recibir.</p>
 
     <div id="modal-form-wrap">
       <div class="offer-options" role="radiogroup" aria-labelledby="modal-title-sp">
         <label class="offer-option selected">
           <input type="radio" name="offer" value="1" checked>
-          <div class="offer-content"><span class="offer-qty"><b>1 paquete</b>= 2 parasoles</span><div class="offer-prices"><span class="offer-price">Gs. 119.000</span></div></div>
+          <span class="offer-content"><span class="offer-qty"><b>1 paquete</b> = 2 parasoles</span><span class="offer-prices"><span class="offer-price" data-precio="1"></span></span></span>
         </label>
         <label class="offer-option">
           <input type="radio" name="offer" value="2">
-          <div class="offer-content"><span class="offer-qty"><b>2 paquetes</b>= 4 parasoles</span><div class="offer-prices"><span class="offer-compare">Gs. 238.000</span><span class="offer-price">Gs. 219.000</span></div></div>
-          <div class="offer-foot"><span class="offer-saving">Ahorrás Gs. 19.000</span><span class="offer-badge">Para 2 autos</span></div>
+          <span class="offer-content"><span class="offer-qty"><b>2 paquetes</b> = 4 parasoles<span class="offer-saving"><span data-ahorro="2"></span> · 2 autos</span></span><span class="offer-prices"><s class="offer-compare" data-tachado="2"></s><span class="offer-price" data-precio="2"></span></span></span>
         </label>
-        <label class="offer-option">
-          <input type="radio" name="offer" value="3">
-          <div class="offer-content"><span class="offer-qty"><b>3 paquetes</b>= 6 parasoles</span><div class="offer-prices"><span class="offer-compare">Gs. 357.000</span><span class="offer-price">Gs. 319.000</span></div></div>
-          <div class="offer-foot"><span class="offer-saving">Ahorrás Gs. 38.000</span></div>
-        </label>
-        <label class="offer-option">
-          <input type="radio" name="offer" value="4">
-          <div class="offer-content"><span class="offer-qty"><b>4 paquetes</b>= 8 parasoles</span><div class="offer-prices"><span class="offer-compare">Gs. 476.000</span><span class="offer-price">Gs. 419.000</span></div></div>
-          <div class="offer-foot"><span class="offer-saving">Ahorrás Gs. 57.000</span></div>
-        </label>
-        <label class="offer-option">
-          <input type="radio" name="offer" value="6">
-          <div class="offer-content"><span class="offer-qty"><b>6 paquetes</b>= 12 parasoles</span><div class="offer-prices"><span class="offer-compare">Gs. 714.000</span><span class="offer-price">Gs. 619.000</span></div></div>
-          <div class="offer-foot"><span class="offer-saving">Ahorrás Gs. 95.000</span><span class="offer-badge offer-badge--best">Mayor ahorro</span></div>
-        </label>
+        <!-- Más de 2: la cantidad la eligen con − y + (de MIN_MAS a MAX_MAS) -->
+        <div class="offer-option" id="offer-mas">
+          <label>
+            <input type="radio" name="offer" value="mas">
+            <span class="offer-content"><span class="offer-qty"><b>Más de 2 paquetes</b><span class="offer-saving" id="mas-detalle"></span></span><span class="offer-prices"><s class="offer-compare" id="mas-tachado"></s><span class="offer-price" id="mas-precio"></span></span></span>
+          </label>
+          <div class="sp-step" id="mas-step" role="group" aria-label="Cantidad de paquetes" hidden>
+            <button type="button" id="mas-menos" aria-label="Quitar un paquete">−</button>
+            <output id="mas-num" aria-live="polite"></output>
+            <button type="button" id="mas-mas" aria-label="Sumar un paquete">+</button>
+          </div>
+        </div>
       </div>
 
       <form class="modal-form" id="modal-form" novalidate>
@@ -383,7 +384,7 @@
           <input type="text" id="m-name" name="name" placeholder="Ej: Damián Rivero" autocomplete="name" required aria-required="true">
         </div>
         <div class="form-group">
-          <label for="m-phone">Teléfono (WhatsApp) <span>· Tu número completo</span></label>
+          <label for="m-phone">Teléfono (WhatsApp)</label>
           <input type="tel" id="m-phone" name="phone" placeholder="Ej: 0984 832 688" autocomplete="tel" required aria-required="true">
           <p class="sp-err" id="m-phone-error" role="alert"></p>
         </div>
@@ -401,7 +402,7 @@
         </label>
         <label class="upsell-block">
           <input type="checkbox" id="m-invoice" name="invoice">
-          <span><span class="upsell-title">🧾 Necesito factura</span><span class="upsell-sub">RUC o cédula para comprobante fiscal</span></span>
+          <span><span class="upsell-title">🧾 Necesito factura</span><span class="upsell-sub">Con RUC o cédula</span></span>
         </label>
         <div id="m-invoice-fields" style="display:none">
           <div class="form-group"><label for="m-invoice-ruc">RUC</label><input type="text" id="m-invoice-ruc" name="invoice_ruc" placeholder="Ej: 1234567-8" autocomplete="off"></div>
@@ -436,13 +437,21 @@
     name:  'Sunshield Pro',
     slug:  'sunshield-pro',
     price: 119000,
-    comboPricing: { 1: 119000, 2: 219000, 3: 319000, 4: 419000, 6: 619000 },
   };
   const POR_PAQUETE = 2;
+  /* ÚNICO lugar del precio: el primer paquete vale PRODUCT.price y cada
+     paquete adicional suma PRECIO_ADICIONAL. Vale para cualquier cantidad. */
+  const PRECIO_ADICIONAL = 100000;
+  const precioDe  = n => PRODUCT.price + (n - 1) * PRECIO_ADICIONAL;
+  const tachadoDe = n => PRODUCT.price * n;
+  /* Bloque "Más de 2 paquetes": desde y hasta cuántos se puede elegir. */
+  const MIN_MAS = 3, MAX_MAS = 10;
+  let cantMas = MIN_MAS;
 
   const $ = id => document.getElementById(id);
-  const getQty = () => parseInt((document.querySelector('input[name="offer"]:checked') || {}).value) || 1;
-  const getTotal = () => PRODUCT.comboPricing[getQty()] + ($('m-express').checked ? 10000 : 0);
+  const offerVal = () => (document.querySelector('input[name="offer"]:checked') || {}).value;
+  const getQty = () => offerVal() === 'mas' ? cantMas : parseInt(offerVal()) || 1;
+  const getTotal = () => precioDe(getQty()) + ($('m-express').checked ? 10000 : 0);
   const gs = n => 'Gs. ' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
   const paquetes = n => n + (n === 1 ? ' paquete' : ' paquetes');
 
@@ -459,12 +468,31 @@
     const q = getQty(), exp = $('m-express').checked;
     $('m-resumen').innerHTML = '<b>Te llegan ' + q * POR_PAQUETE + ' parasoles <span>(' + paquetes(q) + ' de ' + POR_PAQUETE + ')</span></b>Total: ' + gs(getTotal()) + (exp ? ', con envío express' : ', envío gratis');
   }
-  document.querySelectorAll('input[name="offer"]').forEach(r => r.addEventListener('change', () => {
-    document.querySelectorAll('#order-modal .offer-option').forEach(o => o.classList.toggle('selected', o.contains(r)));
+  const ahorroDe = n => 'Ahorrás ' + gs(tachadoDe(n) - precioDe(n));
+  document.querySelectorAll('[data-precio]').forEach(e => { e.textContent = gs(precioDe(+e.dataset.precio)); });
+  document.querySelectorAll('[data-tachado]').forEach(e => { e.textContent = gs(tachadoDe(+e.dataset.tachado)); });
+  document.querySelectorAll('[data-ahorro]').forEach(e => { e.textContent = ahorroDe(+e.dataset.ahorro); });
+
+  function updateOffers() {
+    const abierto = offerVal() === 'mas', n = abierto ? cantMas : MIN_MAS;
+    document.querySelectorAll('#order-modal .offer-option').forEach(o => o.classList.toggle('selected', o.querySelector('input').checked));
+    $('mas-step').hidden = !abierto;
+    $('mas-detalle').textContent = abierto
+      ? ahorroDe(n)
+      : 'Desde ' + n + ' (' + n * POR_PAQUETE + ' parasoles)';
+    $('mas-tachado').textContent = abierto ? gs(tachadoDe(n)) : '';
+    $('mas-precio').textContent = gs(precioDe(n));
+    $('mas-num').innerHTML = paquetes(cantMas) + ' <span>= ' + cantMas * POR_PAQUETE + ' parasoles</span>';
+    $('mas-menos').setAttribute('aria-disabled', cantMas <= MIN_MAS);
+    $('mas-mas').setAttribute('aria-disabled', cantMas >= MAX_MAS);
     updateResumen();
-  }));
+  }
+  const sumar = d => { cantMas = Math.min(MAX_MAS, Math.max(MIN_MAS, cantMas + d)); updateOffers(); };
+  $('mas-menos').addEventListener('click', () => sumar(-1));
+  $('mas-mas').addEventListener('click', () => sumar(1));
+  document.querySelectorAll('input[name="offer"]').forEach(r => r.addEventListener('change', updateOffers));
   $('m-express').addEventListener('change', updateResumen);
-  updateResumen();
+  updateOffers();
   $('m-invoice').addEventListener('change', function () { $('m-invoice-fields').style.display = this.checked ? 'block' : 'none'; });
 
   if (/[?&]ver-video/.test(location.search)) $('section-video').hidden = false;
@@ -502,7 +530,7 @@
   let enviando = false;
   function liberarBoton() { enviando = false; submitBtn.disabled = false; submitBtn.textContent = 'Confirmar pedido'; }
   /* Si vuelve atrás desde WhatsApp, la página queda lista de nuevo. */
-  window.addEventListener('pageshow', e => { if (e.persisted && enviando) { liberarBoton(); $('modal-success').classList.remove('visible'); closeModal(); } });
+  window.addEventListener('pageshow', e => { updateOffers(); if (e.persisted && enviando) { liberarBoton(); $('modal-success').classList.remove('visible'); closeModal(); } });
   $('modal-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (enviando) return;
