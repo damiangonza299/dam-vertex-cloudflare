@@ -28,6 +28,7 @@ const PRODUCT_SHORT_NAMES = {
    también viaja a D1 y a Meta (content_name), por eso va aparte. */
 const TELEGRAM_ONLY_NAMES = {
   'tabla-picar-marmol-natural': 'Tabla de mármol natural',
+  'sunshield-pro':              'Protector solar',
 };
 
 /* Nombres exactos Kangaroo (DCAMP GROUP) — solo para Google Sheets.
@@ -133,6 +134,7 @@ const PRODUCT_DCAMP_GROUP_NAMES = {
   'tren-magico-navidad':             '🔵Tren Mágico EXPRESS de Navidad',
   'tabla-picar-marmol-ovalado':      'TABLA DE PICAR DE MARMOL OVALADO 38X27CM',
   'tabla-picar-marmol-natural':      'TABLA DE PICAR DE MÁRMOL NATURAL',
+  'sunshield-pro':                   'SUNSHIELD PRO',
   'maquina-peladora-electrica':      '🔵✅Máquina Peladora Eléctrica',
   'secador-zapatos-portatil':        '🔵SECADOR DE ZAPATOS PORTATIL',
   'proyector-led-navideno':          '🔵✅Proyector LED Navideño con 12 Diseños Mágicos',

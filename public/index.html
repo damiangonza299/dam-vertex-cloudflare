@@ -295,6 +295,7 @@ var DV_CARD_IMAGES = {
   /* DCANP Lote 10 */
   'mini-nebulizador-portatil':      'https://mnpbwoknqwsjtiyrrxbm.supabase.co/storage/v1/object/public/product-images/1778945810066-qwgmvxb8pn8.jpg',
   'tren-magico-navidad':            'https://mnpbwoknqwsjtiyrrxbm.supabase.co/storage/v1/object/public/product-images/1791369817861-8yjcm7bamco.jpg',
+  'sunshield-pro':                  '/sunshield-pro/sunshield-hero.webp',
   'tabla-picar-marmol-natural':     'https://mnpbwoknqwsjtiyrrxbm.supabase.co/storage/v1/object/public/product-images/1776212854410-plk5zq7mbf.png',
   'maquina-peladora-electrica':     'https://cdn.shopify.com/s/files/1/0658/1095/6454/files/712H3le5sjL._AC_UF894_1000_QL80.jpg?v=1775168038',
   'secador-zapatos-portatil':       'https://cdn.shopify.com/s/files/1/0658/1095/6454/files/dropi.jpg?v=1750190101',
@@ -346,6 +347,7 @@ var DV_CARD_SRCSET = {
   'rizador-automatico-giratorio': '/assets/img/rizador-card.webp 400w, /assets/img/rizador-card-800w.webp 800w',
   'depilador-electrico-guard-wing': '/assets/img/depilador-card.webp 400w, /assets/img/depilador-card-800w.webp 800w',
   'proyector-astronauta-sistema-solar': '/assets/img/proyector-card.webp 400w, /assets/img/proyector-card-800w.webp 800w',
+  'sunshield-pro':                '/sunshield-pro/sunshield-hero-640w.webp 640w, /sunshield-pro/sunshield-hero.webp 1080w',
   'estante-aluminio-bano':        '/estante-aluminio-bano/estante-hero-400w.webp 400w, /estante-aluminio-bano/estante-hero.webp 800w',
   'interruptor-control-remoto':   '/interruptor-control-remoto/hero-400w.webp 400w, /interruptor-control-remoto/hero.webp 800w',
   'tabla-marmol':                 '/tabla-marmol/tabla-img1-400w.webp 400w, /tabla-marmol/tabla-img1.webp 900w',
@@ -440,6 +442,7 @@ var DV_CARD_DIMS = {
   /* DCANP Lote 10 */
   'mini-nebulizador-portatil':      'width="1080" height="1080"',
   'tren-magico-navidad':            'width="1080" height="1080"',
+  'sunshield-pro':                  'width="1080" height="1080"',
   'tabla-picar-marmol-natural':     'width="1080" height="1080"',
   'maquina-peladora-electrica':     'width="1080" height="1080"',
   'secador-zapatos-portatil':       'width="1080" height="1080"',
@@ -481,7 +484,7 @@ var DV_CARD_SHORT_NAMES = {
   'prensa-francesa-cafe':'Prensa Francesa', 'resortera-laser-precision':'Resortera Láser',
   'cortina-smart-led':'Cortina Smart LED', 'cortador-verduras-multifuncional':'Cortador Verduras Pro',
   'mini-nebulizador-portatil':'Nebulizador Mini', 'tren-magico-navidad':'Tren Mágico Navidad',
-  'tabla-picar-marmol-natural':'Tabla Mármol Natural', 'maquina-peladora-electrica':'Peladora Eléctrica',
+  'sunshield-pro':'Sunshield Pro', 'tabla-picar-marmol-natural':'Tabla Mármol Natural', 'maquina-peladora-electrica':'Peladora Eléctrica',
   'secador-zapatos-portatil':'Secador Zapatos', 'lampara-medusa-multicolor':'Lámpara Medusa',
   'manguera-expansiva-premium':'Manguera Premium', 'oven-cleaner-grasa':'Oven Cleaner',
   'pimer-mixer-licuadora-3en1':'Mixer 3 en 1', 'batidora-mano-400w':'Batidora 400W',
@@ -573,13 +576,14 @@ var DV_CARD_PRICES = {
   'cortador-verduras-multifuncional':   { price: 129000, compare: 181000 },
   'mini-nebulizador-portatil':          { price: 159000, compare: 222000 },
   'tren-magico-navidad':                { price: 399000, compare: 558000 },
+  'sunshield-pro':                      { price: 119000, compare: 149000 },
   'tabla-picar-marmol-natural':         { price: 159000, compare: 189000 },
   'maquina-peladora-electrica':         { price: 209000, compare: 292000 },
   'secador-zapatos-portatil':           { price: 199000, compare: 278000 },
   'camisilla-modeladora':               { price: 169000, compare: 209000 },
 };
 /* ── Orden visual de productos ── */
-var DV_SLUG_ORDER = ['reloj', 'reloj-imperial-verde', 'cuchillo-pelador-madera', 'proyector-led-navideno', 'camisilla-modeladora', 'interruptor-control-remoto', 'luna-mini-vibrador-bala-recargable', 'estante-aluminio-bano', 'tabla-marmol', 'talonera-gel', 'esquinero-aluminio', 'tabla-de-picar-inox-pro-304', 'guante-3en1-bano-perros', 'huevera-electrica-gallinita', 'retinal-shot-booster', 'cepillo-9en1', 'avion-acrobatico-360', 'gps-rastreador', 'audifono-amplificador-sonido', 'plantillas-deportivas', 'mini-camara-espia', 'cable-cargador-soporte-240w', 'rejilla-autoadhesiva-pack10', 'tobillera-compresion', 'molino-carne-multifuncional', 'guante-quitapelos-mascotas', 'bases-elevadoras-ajustables', 'soplador-alto-impacto', 'pistola-masajeadora', 'espatula-skinpulse-ultrasonica', 'baston-plegable-luz-led', 'afilador-cuchillos', 'protector-juanete', 'tapas-silicona-6en1', 'rodillera-neenca', 'luz-led-clip-solar', 'royalbee-wax-madera', 'cortador-verduras-9en1', 'wild-tornado-desatascador', 'veneno-abeja-crema', 'soporte-magnetico-cuello', 'gel-masculino-vigor', 'linterna-frontal-recargable', 'mini-camara-spy', 'drone-pro-hd', 'irrigador-bucal-inalambrico', 'encendedor-electrico-usb', 'pizarra-led-luminosa', 'repelente-ultrasonico', 'huevo-dragon-antistres', 'maquina-hacer-pororo', 'aspiradora-robot-inteligente', 'picador-carnes-verduras', 'corrector-postura', 'ducha-portatil-recargable', 'molino-electrico-200w', 'dr-rashel-crema-blanqueadora', 'smart-camara-wifi', 'pack-medias-terapeuticas', 'pinza-destapadora-tuberias', 'snake-venom-crema', 'linterna-titanium-pro', 'linterna-tactica-militar', 'prensa-francesa-cafe', 'resortera-laser-precision', 'cortina-smart-led', 'cortador-verduras-multifuncional', 'mini-nebulizador-portatil', 'tren-magico-navidad', 'tabla-picar-marmol-natural', 'maquina-peladora-electrica', 'secador-zapatos-portatil', 'linterna-potente-zoom', 'plancha-vapor-portatil', 'batidora-mano-400w', 'molino-cafe-sokany', 'pimer-mixer-licuadora-3en1', 'mini-licuadora-portatil', 'kit-ejercitador-antebrazo', 'manguera-expansiva-premium', 'lampara-medusa-multicolor', 'juguete-abejita-bailarina', 'encendedor-poker-royal', 'oven-cleaner-grasa', 'mini-gps-rastreador', 'pelador-multifuncion-3en1', 'organizador-auto-multifuncional', 'cadena', 'cepillo', 'lentes'];
+var DV_SLUG_ORDER = ['reloj', 'reloj-imperial-verde', 'cuchillo-pelador-madera', 'proyector-led-navideno', 'camisilla-modeladora', 'interruptor-control-remoto', 'luna-mini-vibrador-bala-recargable', 'estante-aluminio-bano', 'tabla-marmol', 'talonera-gel', 'esquinero-aluminio', 'tabla-de-picar-inox-pro-304', 'guante-3en1-bano-perros', 'huevera-electrica-gallinita', 'retinal-shot-booster', 'cepillo-9en1', 'avion-acrobatico-360', 'gps-rastreador', 'audifono-amplificador-sonido', 'plantillas-deportivas', 'mini-camara-espia', 'cable-cargador-soporte-240w', 'rejilla-autoadhesiva-pack10', 'tobillera-compresion', 'molino-carne-multifuncional', 'guante-quitapelos-mascotas', 'bases-elevadoras-ajustables', 'soplador-alto-impacto', 'pistola-masajeadora', 'espatula-skinpulse-ultrasonica', 'baston-plegable-luz-led', 'afilador-cuchillos', 'protector-juanete', 'tapas-silicona-6en1', 'rodillera-neenca', 'luz-led-clip-solar', 'royalbee-wax-madera', 'cortador-verduras-9en1', 'wild-tornado-desatascador', 'veneno-abeja-crema', 'soporte-magnetico-cuello', 'gel-masculino-vigor', 'linterna-frontal-recargable', 'mini-camara-spy', 'drone-pro-hd', 'irrigador-bucal-inalambrico', 'encendedor-electrico-usb', 'pizarra-led-luminosa', 'repelente-ultrasonico', 'huevo-dragon-antistres', 'maquina-hacer-pororo', 'aspiradora-robot-inteligente', 'picador-carnes-verduras', 'corrector-postura', 'ducha-portatil-recargable', 'molino-electrico-200w', 'dr-rashel-crema-blanqueadora', 'smart-camara-wifi', 'pack-medias-terapeuticas', 'pinza-destapadora-tuberias', 'snake-venom-crema', 'linterna-titanium-pro', 'linterna-tactica-militar', 'prensa-francesa-cafe', 'resortera-laser-precision', 'cortina-smart-led', 'cortador-verduras-multifuncional', 'mini-nebulizador-portatil', 'tren-magico-navidad', 'tabla-picar-marmol-natural', 'maquina-peladora-electrica', 'secador-zapatos-portatil', 'linterna-potente-zoom', 'plancha-vapor-portatil', 'batidora-mano-400w', 'molino-cafe-sokany', 'pimer-mixer-licuadora-3en1', 'mini-licuadora-portatil', 'kit-ejercitador-antebrazo', 'manguera-expansiva-premium', 'lampara-medusa-multicolor', 'juguete-abejita-bailarina', 'encendedor-poker-royal', 'oven-cleaner-grasa', 'mini-gps-rastreador', 'pelador-multifuncion-3en1', 'sunshield-pro', 'organizador-auto-multifuncional', 'cadena', 'cepillo', 'lentes'];
 
 function buildCardHtml(p, idx) {
   var fb       = DV_CARD_PRICES[p.slug] || {};
@@ -683,6 +687,7 @@ var DV_EXTRA_PRODUCTS = [
   /* DCANP Lote 10 */
   { slug: 'mini-nebulizador-portatil',  name: 'Mini Nebulizador Portátil Facial',           default_price: 159000, active: 1 },
   { slug: 'tren-magico-navidad',        name: 'Tren Mágico Express de Navidad',               default_price: 399000, active: 1 },
+  { slug: 'sunshield-pro',              name: 'Sunshield Pro',                              default_price: 119000, active: 1 },
   { slug: 'tabla-picar-marmol-natural', name: 'Tabla de Picar Mármol Natural Premium',       default_price: 159000, active: 1 },
   { slug: 'maquina-peladora-electrica', name: 'Máquina Peladora Eléctrica Multifrutas',  default_price: 209000, active: 1 },
   { slug: 'secador-zapatos-portatil',   name: 'Secador de Zapatos Portátil Eléctrico',   default_price: 199000, active: 1 },
@@ -700,7 +705,7 @@ var COLLECTIONS = [
   { id: 'tecnologia', label: '📱 Tecnología & Gadgets',
     slugs: ['smart-camara-wifi','aspiradora-robot-inteligente','drone-pro-hd','mini-camara-spy','mini-camara-seguridad','mini-camara-espia','gps-rastreador','mini-gps-rastreador','cable-cargador-soporte-240w','cable-cargador-soporte','pizarra-led-luminosa','soporte-magnetico-cuello','encendedor-poker-royal','encendedor-electrico-usb','lumifest-luces-navidad'] },
   { id: 'hogar',      label: '🏠 Hogar & Organización',
-    slugs: ['organizador-auto-multifuncional','wild-tornado-desatascador','estante-aluminio-bano','estante-organizador-winsen','ducha-portatil-recargable','luz-led-clip-solar','pinza-destapadora-tuberias','manguera-expansiva-premium','repelente-ultrasonico','plancha-vapor-portatil','secador-zapatos-portatil','bases-elevadoras-ajustables','esquinero-aluminio','rejilla-autoadhesiva-pack10','royalbee-wax-madera'] },
+    slugs: ['sunshield-pro','organizador-auto-multifuncional','wild-tornado-desatascador','estante-aluminio-bano','estante-organizador-winsen','ducha-portatil-recargable','luz-led-clip-solar','pinza-destapadora-tuberias','manguera-expansiva-premium','repelente-ultrasonico','plancha-vapor-portatil','secador-zapatos-portatil','bases-elevadoras-ajustables','esquinero-aluminio','rejilla-autoadhesiva-pack10','royalbee-wax-madera'] },
   { id: 'mascotas',   label: '🐾 Mascotas',
     slugs: ['furclean-guante-quitapelos','guante-quitapelos-mascotas','guante-3en1-bano-perros'] },
   { id: 'outdoor',    label: '🔦 Outdoor & Herramientas',
