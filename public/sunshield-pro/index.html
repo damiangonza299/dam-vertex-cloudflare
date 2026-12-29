@@ -52,22 +52,22 @@
     img { max-width: 100%; display: block; }
     a { text-decoration: none; color: inherit; }
 
-    /* ══ Paleta: crema de fondo, azul profundo para títulos, ámbar = sol,
-       naranja = botón (texto azul, AA), verde solo para ahorro y garantía ══ */
+    /* ══ Paleta: crema de fondo, azul profundo para títulos, ámbar = sol, verde solo
+       para ahorro y garantía. ROJO: un único tono (--sp-red) en toda la página. ══ */
     :root {
       --sp-bg: #fffaf0; --sp-bg2: #fdf0d8; --sp-navy: #0b2545; --sp-dim: #47566b;
-      --sp-amber: #ffb703; --sp-cta: #ff8a00; --sp-green: #1a7a3e; --sp-line: rgba(11,37,69,.16);
+      --sp-amber: #ffb703; --sp-red: #e11d1d; --sp-green: #1a7a3e; --sp-line: rgba(11,37,69,.16);
     }
     body.theme-sun { background: var(--sp-bg); color: var(--sp-navy); }
-    .theme-sun .sp-top { background: var(--sp-navy); color: #fff; text-align: center; padding: 7px 8px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
+    .theme-sun .sp-top { background: var(--sp-red); color: #fff; text-align: center; padding: 7px 8px; font-size: 12px; font-weight: 700; letter-spacing: .02em; }
     .theme-sun .nav { position: relative; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(16px,5vw,48px); height: 60px; background: #fff; border-bottom: 1px solid var(--sp-line); backdrop-filter: none; }
     .theme-sun .nav__logo { font-size: 15px; font-weight: 800; letter-spacing: .04em; color: var(--sp-navy); }
     .theme-sun .nav__logo span { opacity: .7; }
 
-    .sp-cta { font-family: inherit; display: block; width: 100%; max-width: 420px; margin: 0 auto; border: 0; border-radius: 999px; background: var(--sp-cta); color: var(--sp-navy); padding: 16px 12px; font-size: 17px; font-weight: 900; line-height: 1.2; cursor: pointer; box-shadow: 0 6px 18px rgba(255,138,0,.38); }
-    .sp-cta:hover { background: #ff9a24; }
+    .sp-cta { font-family: inherit; display: block; width: 100%; max-width: 420px; margin: 0 auto; border: 0; border-radius: 999px; background: var(--sp-red); color: #fff; padding: 16px 12px; font-size: 17px; font-weight: 900; line-height: 1.2; cursor: pointer; box-shadow: 0 6px 18px rgba(11,37,69,.22); }
+    .sp-cta:hover, .sp-cta-nav:hover { text-decoration: underline; text-underline-offset: 3px; }
     .sp-cta:focus-visible, .sp-cta-nav:focus-visible, .sp-faq summary:focus-visible { outline: 3px solid var(--sp-navy); outline-offset: 2px; }
-    .sp-cta-nav { font-family: inherit; border: 0; border-radius: 999px; background: var(--sp-cta); color: var(--sp-navy); padding: 10px 16px; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer; }
+    .sp-cta-nav { font-family: inherit; border: 0; border-radius: 999px; background: var(--sp-red); color: #fff; padding: 10px 16px; font-size: 13px; font-weight: 800; white-space: nowrap; cursor: pointer; }
 
     .sp-hero { padding: 24px clamp(16px,5vw,64px) clamp(36px,6vw,56px); }
     .sp-hero__in { display: grid; grid-template-columns: 460px 1fr; gap: 48px; align-items: center; max-width: 1040px; margin: 0 auto; }
@@ -111,19 +111,19 @@
 
     .sp-steps { list-style: none; display: grid; gap: 12px; counter-reset: paso; }
     .sp-steps li { counter-increment: paso; display: grid; grid-template-columns: 44px 1fr; column-gap: 14px; align-items: center; background: #fff; border: 1px solid var(--sp-line); border-radius: 14px; padding: 16px; font-size: 16px; line-height: 1.45; }
-    .sp-steps li::before { content: counter(paso); width: 44px; height: 44px; border-radius: 50%; background: var(--sp-amber); font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .sp-steps li::before { content: counter(paso); width: 44px; height: 44px; border-radius: 50%; background: var(--sp-red); color: #fff; font-size: 20px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
 
     .sp-uva { display: grid; gap: 18px; margin: 0 0 18px; }
     .sp-uva div p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 16px; font-weight: 700; margin: 0 0 8px; }
     .sp-uva div p b { font-size: 34px; font-weight: 900; line-height: 1; }
     .sp-uva i { display: block; height: 14px; border-radius: 99px; background: rgba(255,255,255,.18); overflow: hidden; }
     .sp-uva i::before { content: ''; display: block; height: 100%; width: var(--v); border-radius: 99px; background: #9fc3ee; }
-    .sp-uva .sp-uva__lat i::before { background: var(--sp-amber); }
-    .sp-uva .sp-uva__lat b { color: var(--sp-amber); }
+    .sp-uva .sp-uva__lat i::before { background: var(--sp-red); }
+    .sp-uva .sp-uva__lat b { color: var(--sp-red); }
     .sp-src { font-size: 12.5px; color: #b9c6d8; line-height: 1.5; }
 
     .sp-box img { width: 100%; height: auto; border-radius: 16px; }
-    .sp-eq { font-size: clamp(27px,7.4vw,42px); font-weight: 900; line-height: 1.1; letter-spacing: -.02em; text-align: center; background: var(--sp-amber); border-radius: 14px; padding: 16px 10px; margin: 14px 0 18px; }
+    .sp-eq { font-size: clamp(27px,7.4vw,42px); font-weight: 900; line-height: 1.1; letter-spacing: -.02em; text-align: center; background: var(--sp-red); color: #fff; border-radius: 14px; padding: 16px 10px; margin: 14px 0 18px; }
     .sp-facts { list-style: none; }
     .sp-facts li { display: flex; justify-content: space-between; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--sp-line); font-size: 16px; line-height: 1.4; }
     .sp-facts li span { color: var(--sp-dim); }
@@ -163,7 +163,7 @@
     #order-modal .offer-options { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
     #order-modal .offer-option { position: relative; display: block; background: #fff; border: 2px solid var(--sp-line); border-radius: 12px; padding: 11px 12px; cursor: pointer; }
     #order-modal .offer-option input { position: absolute; opacity: 0; pointer-events: none; }
-    #order-modal .offer-option.selected { border-color: var(--sp-cta); background: #fff5e4; }
+    #order-modal .offer-option.selected { border-color: var(--sp-amber); background: #fff5e4; }
     #order-modal .offer-option:focus-within { outline: 2px solid var(--sp-navy); outline-offset: 1px; }
     #order-modal .offer-content { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
     #order-modal .offer-qty { display: block; font-size: 17px; font-weight: 800; color: #a34700; line-height: 1.25; }
@@ -181,15 +181,16 @@
     #order-modal .form-group input { width: 100%; background: #fff; border: 1px solid rgba(11,37,69,.35); border-radius: 9px; color: var(--sp-navy); font-family: inherit; font-size: 16px; padding: 11px 12px; }
     #order-modal .form-group input::placeholder { color: #6b7686; }
     #order-modal .upsell-block { display: flex; align-items: center; gap: 10px; background: #fff; border: 1px solid var(--sp-line); border-radius: 10px; padding: 11px 12px; margin: 0; cursor: pointer; }
-    #order-modal .upsell-block input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--sp-cta); }
+    #order-modal .upsell-block input { width: 18px; height: 18px; flex: none; margin: 0; accent-color: var(--sp-navy); }
     #order-modal .upsell-title { display: block; font-size: 14px; font-weight: 800; color: var(--sp-navy); }
     #order-modal .upsell-sub { display: block; font-size: 13px; color: var(--sp-dim); }
     #order-modal .sp-resumen { background: var(--sp-navy); color: #fff; border-radius: 12px; padding: 13px 14px; text-align: center; font-size: 14px; line-height: 1.4; margin: 6px 0 0; }
     #order-modal .sp-resumen b { display: block; font-size: 18px; font-weight: 900; color: var(--sp-amber); }
     #order-modal .sp-resumen span { white-space: nowrap; }
     #order-modal .sp-err { display: none; color: #b3261e; font-size: 13px; font-weight: 700; line-height: 1.45; margin-top: 6px; }
-    #order-modal #modal-submit-btn { background: var(--sp-cta); color: var(--sp-navy); max-width: 100%; }
-    #order-modal .sp-cta:disabled { opacity: .7; cursor: default; }
+    #order-modal #modal-submit-btn { background: var(--sp-red); color: #fff; max-width: 100%; }
+    #order-modal #modal-submit-btn, #order-modal #modal-submit-btn:hover { opacity: 1; }
+    #order-modal .sp-cta:disabled { cursor: default; text-decoration: none; }
     #order-modal .sp-safe { font-size: 13px; text-align: center; color: var(--sp-dim); }
   </style>
 </head>
