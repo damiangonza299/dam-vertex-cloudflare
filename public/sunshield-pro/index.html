@@ -191,11 +191,6 @@
     #order-modal #modal-submit-btn { background: var(--sp-cta); color: var(--sp-navy); max-width: 100%; }
     #order-modal .sp-cta:disabled { opacity: .7; cursor: default; }
     #order-modal .sp-safe { font-size: 13px; text-align: center; color: var(--sp-dim); }
-    #order-modal .dcanp-success { display: none; text-align: center; padding: 20px 4px; }
-    #order-modal .dcanp-success.visible { display: block; }
-    #order-modal .dcanp-success h2 { font-size: 22px; font-weight: 900; color: var(--sp-green); margin: 0 0 10px; }
-    #order-modal .dcanp-success p { font-size: 15px; line-height: 1.55; color: var(--sp-dim); margin: 0 0 14px; }
-    #order-modal .dcanp-success a { font-weight: 800; text-decoration: underline; }
   </style>
 </head>
 <body class="theme-sun">
@@ -419,11 +414,9 @@
       </form>
     </div>
 
-    <div class="dcanp-success" id="modal-success">
-      <h2>¡Tu pedido fue recibido!</h2>
-      <p>Te escribimos por WhatsApp o te llamamos para coordinar la entrega.</p>
-      <a href="/">Ver más productos</a>
-    </div>
+    <!-- Sin contenido a propósito: no hay ventana de "gracias". Es solo la señal que
+         city-check.js necesita para abrir WhatsApp. Nunca se ve (hidden). -->
+    <div class="dcanp-success" id="modal-success" hidden></div>
   </div>
 </div>
 
@@ -506,6 +499,9 @@
   const phoneInput = $('m-phone'), phoneError = $('m-phone-error'), sendError = $('m-send-error'), submitBtn = $('modal-submit-btn');
   phoneInput.addEventListener('input', () => { phoneInput.style.borderColor = ''; phoneError.style.display = 'none'; });
   let enviando = false;
+  function liberarBoton() { enviando = false; submitBtn.disabled = false; submitBtn.textContent = 'Confirmar pedido'; }
+  /* Si vuelve atrás desde WhatsApp, la página queda lista de nuevo. */
+  window.addEventListener('pageshow', e => { if (e.persisted && enviando) { liberarBoton(); $('modal-success').classList.remove('visible'); closeModal(); } });
   $('modal-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (enviando) return;
@@ -558,20 +554,19 @@
     } catch (err) {
       console.error('DCANP_SUBMIT_ERROR', err && err.message);
     }
-    enviando = false;
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'Confirmar pedido';
-    /* Nunca mostrar "recibido" sin confirmación del servidor. */
+    /* El servidor no lo registró: avisar y dejar todo cargado para reintentar. */
     if (!sent) {
+      liberarBoton();
       sendError.textContent = 'No pudimos enviar tu pedido. Revisá tu conexión y tocá de nuevo "Confirmar pedido". Tus datos siguen cargados.';
       sendError.style.display = 'block';
       sendError.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
     try { DV.saveLeadDataLocal(data.phone, data.name, data.invoice_email || ''); } catch (_) {}
-    /* Al activarse esta pantalla, city-check.js abre WhatsApp según la ciudad. */
-    $('modal-form-wrap').style.display = 'none';
+    /* Directo a WhatsApp: el formulario queda quieto con "Enviando..." hasta que se
+       abre, sin ventana intermedia. El botón sigue bloqueado para no duplicar. */
     $('modal-success').classList.add('visible');
+    setTimeout(() => { if (enviando) submitBtn.textContent = 'Pedido enviado ✓'; }, 5000);
   });
 </script>
 

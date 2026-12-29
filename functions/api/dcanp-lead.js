@@ -134,7 +134,7 @@ const PRODUCT_DCAMP_GROUP_NAMES = {
   'tren-magico-navidad':             '🔵Tren Mágico EXPRESS de Navidad',
   'tabla-picar-marmol-ovalado':      'TABLA DE PICAR DE MARMOL OVALADO 38X27CM',
   'tabla-picar-marmol-natural':      'TABLA DE PICAR DE MÁRMOL NATURAL',
-  'sunshield-pro':                   'SUNSHIELD PRO',
+  'sunshield-pro':                   'SUNSHIELD PRO™ – Protectores Solares Laterales para Auto',
   'maquina-peladora-electrica':      '🔵✅Máquina Peladora Eléctrica',
   'secador-zapatos-portatil':        '🔵SECADOR DE ZAPATOS PORTATIL',
   'proyector-led-navideno':          '🔵✅Proyector LED Navideño con 12 Diseños Mágicos',
