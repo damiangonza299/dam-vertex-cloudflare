@@ -83,7 +83,12 @@
     .sp-price strong { font-size: 42px; font-weight: 900; line-height: 1; letter-spacing: -.02em; }
     .sp-price s { font-size: 18px; color: var(--sp-dim); }
     .sp-per { font-size: 15px; font-weight: 700; margin: 0 0 22px; }
-    .sp-zero { background: #eaf6ee; border: 1px solid rgba(26,122,62,.35); border-radius: 12px; padding: 14px 16px; margin: 20px 0 0; }
+    /* Insignias debajo de cada botón: siempre las tres, en este orden. */
+    .sp-badges { list-style: none; display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; max-width: 420px; margin: 14px auto 0; min-width: 0; }
+    .sp-hero .sp-badges { max-width: none; }
+    .theme-sun ul.sp-badges li { display: block; background: #eaf6ee; border: 1.5px solid var(--sp-green); border-radius: 12px; padding: 9px 4px 10px; text-align: center; font-size: 14px; font-weight: 800; line-height: 1.2; color: var(--sp-navy); }
+    .sp-badges i { display: block; font-style: normal; font-size: 24px; line-height: 1.2; margin-bottom: 3px; }
+    .sp-zero { background: #eaf6ee; border: 1px solid rgba(26,122,62,.35); border-radius: 12px; padding: 14px 16px; margin: 12px 0 0; }
     .sp-zero strong { display: block; font-size: 16px; font-weight: 900; color: var(--sp-green); }
     .sp-zero span { display: block; font-size: 14px; line-height: 1.5; margin-top: 3px; }
 
@@ -226,9 +231,10 @@
       <p class="sp-price"><strong>Gs. 119.000</strong> <s>Gs. 149.000</s></p>
       <p class="sp-per">por el paquete de 2 (Gs. 59.500 cada uno)</p>
       <button type="button" class="sp-cta" data-open-order data-insync-cta="hero">Quiero mis 2 parasoles</button>
+      <ul class="sp-badges"><li><i aria-hidden="true">🚚</i>Envío gratis</li><li><i aria-hidden="true">💵</i>Pagás al recibir</li><li><i aria-hidden="true">🛡️</i>Garantía 30&nbsp;días</li></ul>
       <div class="sp-zero">
         <strong>No pagás nada hasta tenerlo en la mano</strong>
-        <span>Lo recibís, lo revisás y recién ahí pagás. Envío gratis y 30 días de garantía.</span>
+        <span>Lo recibís, lo revisás y recién ahí pagás.</span>
       </div>
     </div>
   </div>
@@ -325,6 +331,7 @@
       </ul>
       <p class="sp-total"><strong>Gs. 119.000</strong><span>por los 2 parasoles</span></p>
       <button type="button" class="sp-cta" data-open-order data-insync-cta="oferta">Quiero mis 2 parasoles</button>
+      <ul class="sp-badges"><li><i aria-hidden="true">🚚</i>Envío gratis</li><li><i aria-hidden="true">💵</i>Pagás al recibir</li><li><i aria-hidden="true">🛡️</i>Garantía 30&nbsp;días</li></ul>
     </div>
   </div>
 </section>
@@ -341,6 +348,7 @@
     <details><summary>¿Tengo que pagar antes?</summary><p>No. Lo recibís, lo revisás y recién ahí pagás.</p></details>
     <details><summary>¿Cuándo me llega?</summary><p>En Gran Asunción, el mismo día si pedís antes de las 15:00. Interior del país, 24 a 48 horas. El envío es gratis.</p></details>
     <button type="button" class="sp-cta" data-open-order data-insync-cta="faq">Quiero mis 2 parasoles</button>
+    <ul class="sp-badges"><li><i aria-hidden="true">🚚</i>Envío gratis</li><li><i aria-hidden="true">💵</i>Pagás al recibir</li><li><i aria-hidden="true">🛡️</i>Garantía 30&nbsp;días</li></ul>
   </div>
 </section>
 </main>
