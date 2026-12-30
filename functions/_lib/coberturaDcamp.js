@@ -35,7 +35,7 @@ const ALIAS = {
 const ALIAS_PROPIOS = {
   lamb: 'Lambare', fdm: 'Fernando de la Mora', sanberni: 'San Bernardino', eayala: 'Eusebio Ayala',
   mroquealonzo: 'Mariano Roque Alonso', roquealonzo: 'Mariano Roque Alonso', roquealonso: 'Mariano Roque Alonso', mralonzo: 'Mariano Roque Alonso', mralonso: 'Mariano Roque Alonso',
-  fndodelamora: 'Fernando de la Mora', marianoralonso: 'Mariano Roque Alonso', pfranco: 'Presidente Franco', franco: 'Presidente Franco', assuncao: 'Asunción', fernando: 'Fernando de la Mora',
+  fndodelamora: 'Fernando de la Mora', marianoralonso: 'Mariano Roque Alonso', pfranco: 'Presidente Franco', jasaldivar: 'J. Augusto Saldívar', juanlmallorquin: 'Juan León Mallorquín', franco: 'Presidente Franco', assuncao: 'Asunción', fernando: 'Fernando de la Mora',
 };
 const ABREV = {
   pdte: 'presidente', pte: 'presidente', pdt: 'presidente', pres: 'presidente', pto: 'puerto', pt: 'puerto',
@@ -228,6 +228,34 @@ function ciudadEnDireccion(direccion) {
   return lista.length === 1 ? lista[0] : null;
 }
 
+/* Un pedido cargado en DCAMP no se puede borrar: solo pasa si no hay otra lectura.
+   Nombre entero dentro del texto, sin otra ciudad al lado, o el texto completo
+   parecido al nombre. Una palabra suelta parecida no alcanza. */
+function esSegura(texto, ciudad) {
+  const t = norm(texto).replace(/\bcaraguatay\b/, 'karaguatay').replace(RUIDO, ' ').replace(/\b(ciudad|distrito) de /, ' ').replace(/\bsta\b/g, 'santa')
+    .replace(/ (itapua|central|cordillera|guaira|caaguazu|paraguari|presidente hayes)$/, m => (norm(ciudad).endsWith(m.trim()) ? m : ''))
+    .replace(/\s+/g, ' ').trim();
+  const entera = c => new RegExp('(^| )' + c + '( |$)').exec(t);
+  const largo = norm(ciudad), pos = entera(largo);
+  if (pos) {
+    const resto = t.replace(largo, ' ');
+    const otra = LISTA.some(c => c.ciudad !== ciudad && c.k.length >= 3
+      && new RegExp('(^| )' + norm(c.ciudad) + '( |$)').test(resto));
+    const fuera = NO_CUBIERTAS.some(c => { const m = entera(c.n); return m && m.index < pos.index; });
+    return !otra && !fuera;
+  }
+  const k = junto(t).replace(/^ciudad(?!deleste|este)/, '').replace(/\d+$/, ''), kc = junto(ciudad);
+  if (k === kc || Object.hasOwn(ALIAS, k) || Object.hasOwn(ALIAS_PROPIOS, k)) return true;
+  const l = junto(t.split(' ').map(p => ABREV[p] || p).join(' '));
+  const max = kc.length <= 4 ? 0 : kc.length <= 6 ? 1 : 2;
+  const cerca = x => distancia(x, kc) <= max;
+  if (!cerca(k) && !cerca(l)) return false;
+  /* y que no se parezca igual a otra ciudad, cubierta o no */
+  const d = Math.min(distancia(k, kc), distancia(l, kc));
+  return ![...LISTA, ...NO_CUBIERTAS].some(c => c.ciudad !== ciudad && c.k !== kc && c.k.length > 3
+    && Math.min(distancia(k, c.k), distancia(l, c.k)) <= d);
+}
+
 /* Decide por dónde se entrega y el nombre correcto de la ciudad.
    Si hay duda no adivina: 'revisar'. */
 export function resolverCiudad(ciudad, direccion) {
@@ -239,6 +267,7 @@ export function resolverCiudad(ciudad, direccion) {
   /* Puso la calle en el lugar de la ciudad */
   if (/^(calle|avda|av|avenida) /.test(norm(ciudad))) return porDireccion();
   const directa = ciudadDcamp(ciudad);
+  if (directa && !esSegura(ciudad, directa)) return { destino: 'revisar', ciudad: null, por: null };
   if (directa) return { destino: 'dcamp', ciudad: directa, por: 'ciudad' };
   const fuera = noCubierta(ciudad);
   if (fuera) return { destino: 'dropi', ciudad: fuera, por: 'ciudad' };
