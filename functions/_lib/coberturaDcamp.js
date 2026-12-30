@@ -197,7 +197,7 @@ function noCubierta(texto) {
   const k = junto(t);
   let mejor = null;
   for (const c of NO_CUBIERTAS) {
-    if ((' ' + t + ' ').includes(' ' + c.n + ' ') || (c.k.length >= 6 && k.startsWith(c.k))) {
+    if ((' ' + t + ' ').includes(' ' + c.n + ' ') || k === c.k || (c.k.length >= 6 && k.startsWith(c.k))) {
       if (!mejor || c.k.length > mejor.k.length) mejor = c;
     }
   }
