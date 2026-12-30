@@ -17,9 +17,8 @@
     ],
     'caaguazu': [
       'caaguazu','coronel oviedo','cnel oviedo','oviedo',
-      'felix perez cardoso','felix perez cardozo','mauricio jose troche',
-      'natalicio talavera','repatriacion','san jose de los arroyos',
-      'yataiti del norte','yataity del norte',
+      'mauricio jose troche',
+      'natalicio talavera','repatriacion',
     ],
     'central': [
       'asuncion','asu','luque','san lorenzo','capiata','lambare','lamb',
@@ -27,15 +26,15 @@
       'limpio','nemby','nembi','villa elisa','mariano roque alonso','mra',
       'ita','ypane','aregua','itaugua','nueva italia central','guarambare',
       'j augusto saldivar','julian augusto saldivar','augusto saldivar','saldivar',
-      'juan de mena','ypacarai','villeta','san antonio',
+      'ypacarai','villeta','san antonio',
     ],
     'cordillera': [
       'altos','atira','atyra','caacupe','caraguatay','karaguatay','emboscada',
       'eusebio ayala','itacurubi de la cordillera','loma grande','nueva italia',
-      'piribebuy','san bernardino','san berni','santa elena','tobati','tupacai',
+      'piribebuy','san bernardino','san berni','santa elena','tobati',
     ],
-    'guaira': ['borja','bocayatu','mbocayaty','villarrica'],
-    'itapua': ['encarnacion'],
+    'guaira': ['bocayatu','mbocayaty','villarrica'],
+    'itapua': ['encarnacion','cambyreta','san juan del parana'],
     'paraguari': [
       'carapegua','escobar','general bernardino caballero','gral bernardino caballero',
       'paraguari','pirayu','sapucai','yaguaron',
@@ -45,9 +44,8 @@
 
   /* Ciudades que la gente ubica también en otro departamento */
   var ALSO_IN = {
-    'juan de mena': 'cordillera', 'ypacarai': 'cordillera', 'nueva italia': 'central',
-    'felix perez cardoso': 'guaira', 'felix perez cardozo': 'guaira',
-    'natalicio talavera': 'guaira', 'yataiti del norte': 'san pedro', 'yataity del norte': 'san pedro',
+    'ypacarai': 'cordillera', 'nueva italia': 'central',
+    'natalicio talavera': 'guaira',
   };
 
   /* Lo que puede acompañar a la ciudad ("San Lorenzo, Central"). '' = país, no filtra. */
