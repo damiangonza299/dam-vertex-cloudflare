@@ -15,7 +15,6 @@
       'minga iguazu','minga guazu','presidente franco','pdte franco','pfranco',
       'san alberto','santa rita iguazu','santa rita',
     ],
-    'amambay': ['pedro juan caballero','pjc'],
     'caaguazu': [
       'caaguazu','coronel oviedo','cnel oviedo','oviedo',
       'felix perez cardoso','felix perez cardozo','mauricio jose troche',
