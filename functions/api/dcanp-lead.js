@@ -267,6 +267,12 @@ function normalizarTelefono(raw) {
   return tel;
 }
 
+/* Celular paraguayo: 09[6-9] + 7 dígitos. Solo agrega un aviso en Telegram,
+   nunca frena el pedido ni cambia lo que se guarda. */
+function telefonoDudoso(tel) {
+  return !/^09[6-9]\d{7}$/.test(String(tel || '').replace(/\D/g, ''));
+}
+
 function cleanCityInput(raw) {
   if (!raw) return raw;
   return raw.split(/[,\-]|zona |barrio |sector |b°/i)[0].trim();
@@ -377,6 +383,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
           `Producto: ${TELEGRAM_ONLY_NAMES[(product_slug || '').trim()] || safeProd}`,
           `Nombre: ${safeName}`,
           `Teléfono: ${phoneTrim}`,
+          ...(telefonoDudoso(phoneTrim) ? ['⚠️ REVISAR TELÉFONO: parece incompleto o mal escrito'] : []),
           ...(cityShown ? [`Ciudad: ${cityShown}`] : []),
           ...(safeCity && CITY_TO_DEPT[safeCity] ? [`Departamento: ${CITY_TO_DEPT[safeCity]}`] : []),
           ...(street ? [`Calle: ${sanitize(street, 150)}`] : []),
