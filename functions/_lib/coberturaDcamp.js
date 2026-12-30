@@ -104,6 +104,15 @@ export function leerComoDcamp(texto) {
 const RUIDO = /\b(alto (parana|paraguay)|paraguay|py|(departamento|depto|dpto)( de)?)\b/g;
 const OTRAS = /\b(santa ?rosa( del? (misiones|aguaray|agua y|monday|mbutuy))?|saltos? del? guaira|alto vera|villa oliva|guazu cua|mbocayaty del yhaguy|(raul )?arsenio oviedo|(jose )?leandro oviedo|nueva asuncion)\b/g;
 
+/* Ciudades de Caaguazú y Paraguarí (departamentos) donde DCAMP no entrega */
+const SIN_COBERTURA = new RegExp('^(' + [
+  'vaqueria', 'yhu', 'carayao', 'san jose( de los arroyos)?', 'san joaquin', 'la pastora', 'nueva londres',
+  'simon bolivar', 'tembiapora', 'tres de febrero', '3 de febrero', 'campo ?9', '(dr |doctor )?j(uan)? ?(e(ulogio)?) estigarribia',
+  '(dr |doctor )?(juan manuel frutos|cecilio baez|eulogio estigarribia)', 'pastoreo', 'r ?i ?(tres|3) corrales', 'jose domingo ocampos',
+  'felix perez cardozo', 'mbutuy', 'acahay', 'caapucu', 'la colmena', 'mbuyapey', 'quiindy', 'quyquyho',
+  '(raul )?arsenio oviedo', 'santa ?rosa', 'yatait[yi] del norte', 'san roque gonzalez( de santa cruz)?', 'tebicuarymi', 'ybycui', 'ybytymi', 'numi',
+].join('|') + ')\\b');
+
 export function ciudadDcamp(texto) {
   /* "Yhú, Caaguazú": lo del final es el departamento, no la ciudad */
   const partes = String(texto || '').split(/[,;/()\-\u2013\u2014]+/).map(x => x.trim()).filter(Boolean);
@@ -111,10 +120,20 @@ export function ciudadDcamp(texto) {
     return ciudadDcamp(partes[0]);
   }
 
-  const limpio = norm(texto).replace(/\bsta\b/g, 'santa').replace(RUIDO, ' ').replace(OTRAS, ' ').replace(/\s+/g, ' ').trim();
+  const limpio = norm(texto).replace(/^ciudad de /, '').replace(/\bsta\b/g, 'santa').replace(RUIDO, ' ').replace(OTRAS, ' ').replace(/\s+/g, ' ').trim();
   if (!limpio) return null;
   const k = junto(limpio);
-  return Object.hasOwn(ALIAS_PROPIOS, k) ? ALIAS_PROPIOS[k] : leerComoDcamp(limpio);
+  if (Object.hasOwn(ALIAS_PROPIOS, k)) return ALIAS_PROPIOS[k];
+  const crudo = norm(texto).replace(/^ciudad de /, '').replace(/\bsta\b/g, 'santa');
+  const leida = leerComoDcamp(limpio);
+  /* "San Ignacio Guazú" (Misiones): DCAMP toma "Guazú" suelto como Yguazu */
+  if (leida === 'Yguazu' && !/\b(colonia )?[yi] ?gua[sz]u\b/.test(limpio)) return null;
+  /* "Escobar Paraguarí": vale la primera */
+  const sinDepto = limpio.replace(/ (caaguazu|paraguari)$/, '');
+  if (sinDepto !== limpio && !SIN_COBERTURA.test(crudo)) return ciudadDcamp(sinDepto) || leida;
+  /* "Vaquería Caaguazú": otra ciudad seguida del departamento */
+  if (/^(Caaguazú|Paraguarí)$/.test(leida || '') && SIN_COBERTURA.test(crudo)) return null;
+  return leida;
 }
 
 export function sinCiudad(texto) {
