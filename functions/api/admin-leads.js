@@ -5,6 +5,7 @@
    ========================================================= */
 
 import { verifyAdminToken } from '../_lib/adminAuth.js';
+import { destinoPedido } from '../_lib/coberturaDcamp.js';
 
 const CORS = {
   'Access-Control-Allow-Origin':  '*',
@@ -37,7 +38,9 @@ export async function onRequestGet({ request, env }) {
     sql += ` ORDER BY l.created_at DESC`;
 
     const { results } = await env.DB.prepare(sql).bind(...args).all();
-    return json({ ok: true, leads: results || [] });
+    /* destino: por dónde se entrega ('dcamp' | 'dropi' | 'revisar') — solo landings DCANP */
+    const leads = (results || []).map(l => (l.source === 'dcanp' ? { ...l, destino: destinoPedido(l.city) } : l));
+    return json({ ok: true, leads });
   } catch (err) {
     return json({ ok: false, error: err.message }, 500);
   }

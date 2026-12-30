@@ -6,6 +6,8 @@
    City check: client-side via city-check.js (redirige a WA si ciudad no cubierta).
    ========================================================= */
 
+import { ciudadParaSheet } from '../_lib/coberturaDcamp.js';
+
 /* Nombres cortos por slug — solo para Telegram. No tocar. */
 const PRODUCT_SHORT_NAMES = {
   'estante-aluminio-bano':      '🧴 Estante Organizador Winsen de Aluminio',
@@ -267,8 +269,8 @@ function normalizarTelefono(raw) {
   return tel;
 }
 
-/* Celular paraguayo: 09[6-9] + 7 dígitos. Solo agrega un aviso en Telegram,
-   nunca frena el pedido ni cambia lo que se guarda. */
+/* Celular paraguayo: 09[6-9] + 7 dígitos. Agrega un aviso en Telegram y evita
+   que DCAMP lo cargue solo; nunca frena el pedido ni cambia lo que se guarda. */
 function telefonoDudoso(tel) {
   return !/^09[6-9]\d{7}$/.test(String(tel || '').replace(/\D/g, ''));
 }
@@ -521,16 +523,25 @@ export async function onRequestPost({ request, env, waitUntil }) {
        Cantidad | Referencia | Calle | Monto | Nota del pedido | Observación. */
     const webhookUrl = env.DCANP_SHEETS_WEBHOOK_URL;
     const SHEETS_EXCLUDED = ['manguera-led-multicolor'];
+    /* DCAMP carga solo lo que llega al Sheet con una ciudad que reconoce.
+       Si el teléfono está mal, el pedido es repetido o DCAMP confundiría la
+       ciudad, va sin ella para que quede pendiente; la original pasa a Referencia. */
+    const telefonoMal = telefonoDudoso(phoneTrim) && telefonoDudoso('0' + phoneTrim); /* sin el 0 inicial: DCAMP lo agrega */
+    const sheetCity = ciudadParaSheet(cityShown, { telefonoMal, repetido: isDuplicate });
+    const sheetRef  = [
+      sheetCity !== cityShown && cityShown ? `Ciudad: ${cityShown}` : '',
+      referencia ? sanitize(referencia, 150) : '',
+    ].filter(Boolean).join(' · ');
     /* Payload de Sheets — se reutiliza tanto para el intento directo como
        para el fallback KV en caso de fallo. */
     const sheetsPayload = {
       fecha:      new Date().toLocaleString('es-PY'),
       nombre:     safeName,
       telefono:   phone.trim(),
-      ciudad:     cityShown,
+      ciudad:     sheetCity,
       producto:   sheetProd,
       cantidad:   qty,
-      referencia: referencia ? sanitize(referencia, 150) : '',
+      referencia: sheetRef,
       calle:      street ? sanitize(street, 150) : '',
       monto:      'Gs. ' + fmtNum(effectiveAmount),
       nota:       nota ? sanitize(nota, 300) : '',

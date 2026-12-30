@@ -128,18 +128,6 @@
     return /^[^a-z0-9]*(seleccion(a|e|ar|en)?|select|elegi|elegir|elige|elija|escoge|escoja|escoger|choose)( |$)|^((tu|mi|su) )?ciudad$/.test(normalizeCity(city));
   }
 
-  /* Admin Panel (sección "Dropi"): usa esta misma lista de cobertura, sin
-     interceptar pedidos. En las landings DV_COVERAGE_ONLY no existe. */
-  if (window.DV_COVERAGE_ONLY) {
-    window.DVCoverage = {
-      isCityCovered: isCityCovered,
-      isPlaceholderCity: isPlaceholderCity,
-      normalizeCity: normalizeCity,
-      cities: Object.keys(CITY_DEPTS),
-    };
-    return;
-  }
-
   function buildMsg(body) {
     var city = (body.city || '').trim();
     if (isPlaceholderCity(city)) city = '';
