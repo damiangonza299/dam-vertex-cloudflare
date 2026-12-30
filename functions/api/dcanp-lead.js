@@ -6,7 +6,7 @@
    City check: client-side via city-check.js (redirige a WA si ciudad no cubierta).
    ========================================================= */
 
-import { ciudadParaSheet } from '../_lib/coberturaDcamp.js';
+import { ciudadParaSheet, resolverCiudad, mismaCiudad } from '../_lib/coberturaDcamp.js';
 
 /* Nombres cortos por slug — solo para Telegram. No tocar. */
 const PRODUCT_SHORT_NAMES = {
@@ -321,6 +321,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
     const cityIsPlaceholder = isPlaceholderCity(city);
     const safeCity  = cityIsPlaceholder ? '' : (normalizeCity(sanitize(city, 100)) || sanitize(city, 100).trim());
     const cityShown = cityIsPlaceholder ? '(no especificada)' : safeCity; /* Telegram y Sheets */
+    /* Ciudad corregida (abreviada, mal escrita, barrio o puesta en la dirección) */
+    const direccion = [street, referencia].filter(Boolean).join(', ');
+    const entrega   = resolverCiudad(safeCity, direccion);
     const shortName = PRODUCT_SHORT_NAMES[(product_slug || '').trim()];
     const safeProd  = shortName || sanitize(product_name || product_slug, 100);
     const sheetProd = PRODUCT_DCAMP_GROUP_NAMES[(product_slug || '').trim()] || safeProd;
@@ -387,6 +390,8 @@ export async function onRequestPost({ request, env, waitUntil }) {
           `Teléfono: ${phoneTrim}`,
           ...(telefonoDudoso(phoneTrim) ? ['⚠️ REVISAR TELÉFONO: parece incompleto o mal escrito'] : []),
           ...(cityShown ? [`Ciudad: ${cityShown}`] : []),
+          ...(entrega.destino === 'revisar' ? ['⚠️ REVISAR CIUDAD: no se reconoce, no se carga sola'] : []),
+          ...(entrega.destino === 'dcamp' && !mismaCiudad(entrega.ciudad, safeCity) ? [`Ciudad corregida: ${entrega.ciudad}`] : []),
           ...(safeCity && CITY_TO_DEPT[safeCity] ? [`Departamento: ${CITY_TO_DEPT[safeCity]}`] : []),
           ...(street ? [`Calle: ${sanitize(street, 150)}`] : []),
           ...(referencia ? [`Referencia: ${sanitize(referencia, 150)}`] : []),
@@ -527,9 +532,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
        Si el teléfono está mal, el pedido es repetido o DCAMP confundiría la
        ciudad, va sin ella para que quede pendiente; la original pasa a Referencia. */
     const telefonoMal = telefonoDudoso(phoneTrim) && telefonoDudoso('0' + phoneTrim); /* sin el 0 inicial: DCAMP lo agrega */
-    const sheetCity = ciudadParaSheet(cityShown, { telefonoMal, repetido: isDuplicate });
+    const sheetCity = ciudadParaSheet(safeCity, { telefonoMal, repetido: isDuplicate, direccion });
     const sheetRef  = [
-      sheetCity !== cityShown && cityShown ? `Ciudad: ${cityShown}` : '',
+      safeCity && !mismaCiudad(sheetCity, safeCity) ? `Ciudad: ${safeCity}` : '',
       referencia ? sanitize(referencia, 150) : '',
     ].filter(Boolean).join(' · ');
     /* Payload de Sheets — se reutiliza tanto para el intento directo como

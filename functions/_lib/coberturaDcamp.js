@@ -35,7 +35,7 @@ const ALIAS = {
 const ALIAS_PROPIOS = {
   lamb: 'Lambare', fdm: 'Fernando de la Mora', sanberni: 'San Bernardino', eayala: 'Eusebio Ayala',
   mroquealonzo: 'Mariano Roque Alonso', roquealonzo: 'Mariano Roque Alonso', roquealonso: 'Mariano Roque Alonso', mralonzo: 'Mariano Roque Alonso', mralonso: 'Mariano Roque Alonso',
-  fndodelamora: 'Fernando de la Mora', marianoralonso: 'Mariano Roque Alonso', pfranco: 'Presidente Franco',
+  fndodelamora: 'Fernando de la Mora', marianoralonso: 'Mariano Roque Alonso', pfranco: 'Presidente Franco', franco: 'Presidente Franco', assuncao: 'Asunción', fernando: 'Fernando de la Mora',
 };
 const ABREV = {
   pdte: 'presidente', pte: 'presidente', pdt: 'presidente', pres: 'presidente', pto: 'puerto', pt: 'puerto',
@@ -103,7 +103,7 @@ export function leerComoDcamp(texto) {
 /* Lo que confunde a DCAMP: el país, el departamento Alto Paraná y ciudades
    sin cobertura con nombre parecido a una cubierta. */
 const RUIDO = /\b(alto (parana|paraguay)|paraguay|py|(departamento|depto|dpto)( de)?)\b/g;
-const OTRAS = /\b(santa ?rosa( del? (misiones|aguaray|agua y|monday|mbutuy))?|saltos? del? guaira|alto vera|villa oliva|guazu cua|mbocayaty del yhaguy|(raul )?arsenio oviedo|(jose )?leandro oviedo|nueva asuncion)\b/g;
+const OTRAS = /\b(santa ?rosa( del? (misiones|aguaray|agua y|monday|mbutuy))?|saltos?( del? guaira)?|alto vera|villa oliva|guazu cua|mbocayaty del yhaguy|(raul )?arsenio oviedo|(jose )?leandro oviedo|nueva asuncion)\b/g;
 
 /* Ciudades de Caaguazú y Paraguarí (departamentos) donde DCAMP no entrega */
 const SIN_COBERTURA = new RegExp('^(' + [
@@ -142,19 +142,127 @@ export function sinCiudad(texto) {
   return !n || /^(seleccion|select|elegi|elige|elija|escog|choose|no especificada)/.test(n) || /^((tu|mi|su) )?ciudad$/.test(n);
 }
 
-/* 'dcamp' | 'dropi' | 'revisar' (no escribió la ciudad) */
-export function destinoPedido(ciudad) {
-  if (sinCiudad(ciudad)) return 'revisar';
-  return ciudadDcamp(ciudad) ? 'dcamp' : 'dropi';
+/* Ciudades de Paraguay donde DCAMP no entrega (van por Dropi) */
+const NO_CUBIERTAS = [
+  'Domingo Martínez de Irala', 'Iruña', "Juan E. O'Leary", 'Los Cedrales', 'Mbaracayú', 'Minga Porã',
+  'Naranjal', 'San Cristóbal', 'Santa Fe del Paraná', 'Santa Rosa del Monday', 'Tavapy', 'Ñacunday', 'Carayaó',
+  'Dr. Cecilio Báez', 'Dr. Eulogio Estigarribia', 'Dr. Juan Manuel Frutos', 'Félix Pérez Cardozo',
+  'José Domingo Ocampos', 'La Pastora', 'Mbutuy', 'Nueva Londres', 'R.I. 3 Corrales', 'Raúl Arsenio Oviedo',
+  'San Joaquín', 'San José de los Arroyos', 'Santa Rosa del Mbutuy', 'Simón Bolívar', 'Tembiaporã', 'Vaquería',
+  'Yhú', 'Yataity del Norte', 'Arroyos y Esteros', 'Isla Pucú', 'Juan de Mena', 'Mbocayaty del Yhaguy',
+  'Nueva Colombia', 'Primero de Marzo', 'San José Obrero', 'Acahay', 'Caapucú', 'La Colmena', 'Mbuyapey',
+  'Quiindy', 'Quyquyhó', 'San Roque González de Santa Cruz', 'Tebicuarymí', 'Ybycuí', 'Ñumi', 'Borja',
+  'Colonia Independencia', 'Dr. Bottrell', 'General Eugenio A. Garay', 'Iturbe', 'Pedro P. Peña',
+  'San Salvador', 'Tebicuary', 'Yataity', 'Alto Verá', 'Bella Vista Sur', 'Capitán Meza', 'Capitán Miranda',
+  'Carlos Antonio López', 'Carmen del Paraná', 'Coronel Bogado', 'Edelira', 'Fram', 'General Artigas',
+  'General Delgado', 'Hohenau', 'Itapúa Poty', 'Jesús', 'José Leandro Oviedo', 'Kolonia Volendam', 'La Paz',
+  'Mayor Otaño', 'Natalio', 'Nueva Alborada', 'Obligado', 'Pirapó', 'San Cosme y Damián',
+  'San Pedro del Paraná', 'Santa María de Fe', 'Tomás Romero Pereira', 'Trinidad', 'Yatytay', 'Ayolas',
+  'San Ignacio', 'San Juan Bautista', 'San Miguel', 'San Patricio', 'Santa María', 'Santa Rosa', 'Santiago',
+  'Villa Florida', 'Yabebyry', 'Abaí', 'Buena Vista', 'Caazapá', 'Dr. Moisés Bertoni', 'Fulgencio Yegros',
+  'Gral. Higinio Morínigo', 'Maciel', 'San Juan Nepomuceno', 'Tavaí', 'Yuty', '3 de Mayo', 'Alberdi',
+  'Cerrito', 'Desmochados', 'General José Eduvigis Díaz', 'Guazú Cuá', 'Humaitá', 'Isla Umbú', 'Laureles',
+  'Mayor Martínez', 'Paso de Patria', 'Pilar', 'San Juan Bautista del Ñeembucú', 'Tacuaras', 'Villa Franca',
+  'Villa Oliva', 'Villalbín', 'Bella Vista Norte', 'Capitán Bado', 'Pedro Juan Caballero', 'Zanja Pytã',
+  'Azotey', 'Belén', 'Concepción', 'Horqueta', 'Loreto', 'Paso Barreto', 'San Alfredo', 'San Carlos del Apa',
+  'San Lázaro', 'Sargento José Félix López', 'Yby Yaú', 'Antequera', 'Capiibary', 'Choré',
+  'General Elizardo Aquino', 'Guayaibí', 'Itacurubí del Rosario', 'Lima', 'Nueva Germania', 'Río Verde',
+  'San Estanislao', 'San Pedro del Ycuamandyyú', 'San Pablo', 'Santa Rosa del Aguaray', 'Tacuatí', 'Unión',
+  'Villa del Rosario', 'Yrybucuá', 'Yvyrarovana', 'Corpus Christi', 'Curuguaty', 'Itanará', 'Katueté',
+  'La Paloma', 'Nueva Esperanza', 'Salto del Guairá', 'Villa Ygatimí', 'Ypejhú', 'Yby Pytã', 'Yby Pororô',
+  'Yvypytã', 'Nanawa', 'Puerto Pinasco', 'Bahía Negra', 'Carmelo Peralta', 'Fuerte Olimpo', 'Puerto Casado',
+  'Doctor Pedro P. Peña', 'Filadelfia', 'Loma Plata', 'Mariscal José Félix Estigarribia', 'San Ignacio Guazú',
+  'Itakyry', 'Vallemí', 'Santaní', 'Campo 9', 'Juan Eulogio Estigarribia', 'Guajayvi', 'Neuland',
+  'Colonia Menno', 'María Auxiliadora', 'San Rafael del Paraná', 'San Vicente Pancholo', 'Liberación',
+  'Francisco Caballero Álvarez', 'Puente Kyjha', 'Pedro Juan', 'Saltos', 'San Juan Misiones', 'Independencia', 'Corpus Cristi', 'Juan Emilio Oleary', 'Francisco Álvarez',
+  'PJ Caballero', 'PJC', 'Paso Yobai',
+  'Emiliano R. Fernández', 'Melgarejo', 'Bella Vista', 'San Pedro', 'San José', 'Saltos del Guairá',
+  'Itacurubí', 'Cruce Liberación', 'San José del Rosario', 'Laurel', 'Raúl Peña', 'Tres de Febrero',
+  'Mariscal Estigarribia', 'Mariscal López', 'Santa Rosa Misiones', 'Doctor J. E. Estigarribia',
+  'Cap. Miranda', 'Cnel. Bogado',
+].map(ciudad => ({ ciudad, n: norm(ciudad), k: junto(ciudad) }));
+
+/* Barrios y compañías que la gente pone en lugar de la ciudad. Solo los que no
+   se repiten en otra ciudad. */
+const BARRIOS = {
+  'cerro leon': 'Pirayú',
+  sajonia: 'Asunción', 'barrios? obrero': 'Asunción', 'loma pyta': 'Asunción', 'ze[bv]allos cue': 'Asunción',
+  'villa morra': 'Asunción', 'villa aurelia': 'Asunción', carmelitas: 'Asunción', 'ycua sati': 'Asunción',
+  tacumbu: 'Asunción', 'piquete cue': 'Limpio', 'monday minga': 'Minga Guazu',
+};
+const BARRIOS_RE = Object.keys(BARRIOS).map(b => [new RegExp('\\b' + b + '\\b'), BARRIOS[b]]);
+
+function noCubierta(texto) {
+  const t = norm(texto).replace(/^(ciudad|distrito) de /, '').replace(/\bsta\b/g, 'santa').replace(/\bcnel\b/g, 'coronel').replace(/\bcap\b/g, 'capitan');
+  const k = junto(t);
+  let mejor = null;
+  for (const c of NO_CUBIERTAS) {
+    if ((' ' + t + ' ').includes(' ' + c.n + ' ') || (c.k.length >= 6 && k.startsWith(c.k))) {
+      if (!mejor || c.k.length > mejor.k.length) mejor = c;
+    }
+  }
+  if (mejor) return mejor.ciudad;
+  const primero = junto(t.replace(/ (alto parana|itapua|misiones|canindeyu|caaguazu|caazapa|guaira|san pedro|concepcion|amambay|paraguay)$/, ''));
+  for (const c of NO_CUBIERTAS) {
+    if (c.k.length >= 6 && primero[0] === c.k[0] && distancia(primero, c.k) <= (c.k.length < 10 ? 1 : 2)) return c.ciudad;
+  }
+  return null;
 }
 
-/* Ciudad que va al Sheet. DCAMP carga solo lo que reconoce: un teléfono mal
-   escrito o un pedido repetido va sin ciudad para que quede frenado. */
-export function ciudadParaSheet(ciudad, { telefonoMal = false, repetido = false } = {}) {
+/* La ciudad dentro de la dirección: una sola, escrita entera, y al final o entre
+   comas. "Caaguazú casi Lambaré" son calles, no una ciudad. */
+function ciudadEnDireccion(direccion) {
+  const tramos = String(direccion || '').split(/\s\u2014\s/)[0].split(/[,;()]+/).map(norm).filter(Boolean);
+  const halladas = new Set();
+  tramos.forEach(t => {
+    for (const { ciudad } of LISTA) {
+      const c = norm(ciudad);
+      if (t === c || t === 'ciudad de ' + c) { halladas.add(ciudad); continue; }
+      if (!t.endsWith(' ' + c)) continue;
+      const antes = t.slice(0, -c.length - 1).trim();
+      if (/(^|\s)(calle|avda|av|avenida|casi|c|y|e|esq|esquina|entre|ruta|barrio|pasaje|km|a|de|del|la|hasta|frente)$/.test(antes)) continue;
+      if (/\d$/.test(antes) || tramos.length > 1) halladas.add(ciudad);
+    }
+  });
+  const lista = [...halladas].filter(a => ![...halladas].some(b => b !== a && norm(b).endsWith(' ' + norm(a))));
+  return lista.length === 1 ? lista[0] : null;
+}
+
+/* Decide por dónde se entrega y el nombre correcto de la ciudad.
+   Si hay duda no adivina: 'revisar'. */
+export function resolverCiudad(ciudad, direccion) {
+  const porDireccion = () => {
+    const c = ciudadEnDireccion(direccion);
+    return c ? { destino: 'dcamp', ciudad: c, por: 'direccion' } : { destino: 'revisar', ciudad: null, por: null };
+  };
+  if (sinCiudad(ciudad)) return porDireccion();
+  /* Puso la calle en el lugar de la ciudad */
+  if (/^(calle|avda|av|avenida) /.test(norm(ciudad))) return porDireccion();
+  const directa = ciudadDcamp(ciudad);
+  if (directa) return { destino: 'dcamp', ciudad: directa, por: 'ciudad' };
+  const fuera = noCubierta(ciudad);
+  if (fuera) return { destino: 'dropi', ciudad: fuera, por: 'ciudad' };
+  const t = norm(ciudad);
+  const barrio = BARRIOS_RE.find(([re]) => re.test(t));
+  if (barrio) return { destino: 'dcamp', ciudad: barrio[1], por: 'barrio' };
+  return porDireccion();
+}
+
+/* 'dcamp' | 'dropi' | 'revisar' (no se sabe qué ciudad es) */
+export function destinoPedido(ciudad, direccion) {
+  return resolverCiudad(ciudad, direccion).destino;
+}
+
+/* Ciudad que va al Sheet. Si DCAMP entrega, con el nombre que usa DCAMP, que carga
+   solo lo que reconoce: lo dudoso, un teléfono mal o un repetido va sin ciudad y queda frenado. */
+export function ciudadParaSheet(ciudad, { telefonoMal = false, repetido = false, direccion = '' } = {}) {
   if (telefonoMal) return 'REVISAR TELEFONO';
   if (repetido) return 'REVISAR REPETIDO';
-  if (sinCiudad(ciudad)) return ciudad;
-  const correcta = ciudadDcamp(ciudad);
-  if (correcta === leerComoDcamp(ciudad)) return ciudad;
-  return correcta || 'DROPI';
+  const r = resolverCiudad(ciudad, direccion);
+  if (r.destino === 'dcamp') return r.ciudad;
+  if (r.destino === 'revisar') return 'REVISAR CIUDAD';
+  return leerComoDcamp(ciudad) ? 'DROPI' : ciudad;
 }
+
+/* Mismo nombre salvo acentos y mayúsculas */
+export const mismaCiudad = (a, b) => norm(a) === norm(b);

@@ -39,7 +39,7 @@ export async function onRequestGet({ request, env }) {
 
     const { results } = await env.DB.prepare(sql).bind(...args).all();
     /* destino: por dónde se entrega ('dcamp' | 'dropi' | 'revisar') — solo landings DCANP */
-    const leads = (results || []).map(l => (l.source === 'dcanp' ? { ...l, destino: destinoPedido(l.city) } : l));
+    const leads = (results || []).map(l => (l.source === 'dcanp' ? { ...l, destino: destinoPedido(l.city, l.address) } : l));
     return json({ ok: true, leads });
   } catch (err) {
     return json({ ok: false, error: err.message }, 500);

@@ -319,7 +319,7 @@ function renderDropi() {
   if (summary) {
     const total = groups.dcamp.length + groups.dropi.length + groups.revisar.length;
     summary.innerHTML = `<strong>${total}</strong> pedido${total === 1 ? '' : 's'} · <strong style="color:#60a5fa">${groups.dcamp.length}</strong> para DCANP · <strong style="color:#fb923c">${groups.dropi.length}</strong> para Dropi`
-      + (groups.revisar.length ? ` · <strong style="color:#f87171">${groups.revisar.length}</strong> sin ciudad` : '');
+      + (groups.revisar.length ? ` · <strong style="color:#f87171">${groups.revisar.length}</strong> para revisar` : '');
   }
 
   const card = ({ l }) => `
@@ -353,7 +353,7 @@ function renderDropi() {
   };
 
   box.innerHTML = block('Para cargar en Dropi', 'DCANP no llega a estas ciudades.', groups.dropi)
-    + block('Revisar la ciudad', 'El cliente no escribió la ciudad. Si la completás y DCANP llega, sale de acá.', groups.revisar);
+    + block('Revisar la ciudad', 'No se reconoce la ciudad o el cliente no la escribió, así que no se carga solo en DCANP. Si la completás y DCANP llega, sale de acá.', groups.revisar);
 }
 
 async function copyDropiList() {
