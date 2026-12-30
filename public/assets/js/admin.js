@@ -280,85 +280,215 @@ function renderLeads(leads) {
   renderDropi();
 }
 
-/* ── Dropi — pedidos pendientes que DCANP no cubre ──
+/* ── Dropi — pedidos que DCANP no cubre ──
    l.destino lo calcula /api/admin-leads con la lista de ciudades del panel de DCANP
-   (functions/_lib/coberturaDcamp.js): 'dcamp' | 'dropi' | 'revisar'. */
+   (functions/_lib/coberturaDcamp.js): 'dcamp' | 'dropi' | 'revisar'.
+   l.dropi_estado es la marca manual ('cargado' | 'cancelado'), en su propia tabla:
+   no cambia el estado del lead, ni el stock, ni Dam Finanzas. */
 let dropiPeriod = 'week';
+let dropiView   = 'pendiente';
+let dropiBusy   = false;
+const dropiSel  = new Set();
+const DROPI_VIEWS = { pendiente: 'Sin cargar', cargado: 'Ya cargados', cancelado: 'Cancelados' };
 
-function getDropiGroups() {
-  const dayPY = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date(ms));
-  const today = dayPY(Date.now());
-  const yest  = dayPY(Date.now() - 86400000);
-  const week  = dayPY(Date.now() - 6 * 86400000);
-  const out = { dcamp: [], dropi: [], revisar: [] };
-  allLeads.forEach(l => {
-    if (l.status !== 'pending' || l.product_name === 'V.H') return;
-    const day = l.operational_date_py || (l.created_at ? dayPY(new Date(l.created_at.replace(' ', 'T') + 'Z')) : '');
-    if (dropiPeriod === 'today'     && day !== today) return;
-    if (dropiPeriod === 'yesterday' && day !== yest)  return;
-    if (dropiPeriod === 'week'      && day < week)    return;
-    if (out[l.destino]) out[l.destino].push({ l, day });
-  });
-  return out;
+const dropiDayPY = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date(ms));
+const dropiFecha = d => d.split('-').reverse().join('/');
+
+function dropiEstado(l) {
+  if (l.status === 'cancelled') return 'cancelado';
+  if (l.dropi_estado) return l.dropi_estado;
+  return l.status === 'purchased' ? 'cargado' : 'pendiente';
+}
+
+/* [desde, hasta] en fecha de Paraguay; null = sin límite */
+function dropiRange() {
+  const ago = n => dropiDayPY(Date.now() - n * 86400000);
+  if (dropiPeriod === 'today')     return [ago(0), ago(0)];
+  if (dropiPeriod === 'yesterday') return [ago(1), ago(1)];
+  if (dropiPeriod === 'week')      return [ago(6), ago(0)];
+  if (dropiPeriod === 'range') {
+    const a = document.getElementById('dropi-from').value;
+    const b = document.getElementById('dropi-to').value;
+    if (a && b) return a <= b ? [a, b] : [b, a];
+    return a ? [a, a] : [null, b || null];
+  }
+  return [null, null];
+}
+
+function getDropiRows() {
+  const [from, to] = dropiRange();
+  return allLeads
+    .filter(l => l.destino && l.product_name !== 'V.H')
+    .map(l => ({
+      l,
+      estado: dropiEstado(l),
+      day: l.operational_date_py || (l.created_at ? dropiDayPY(new Date(l.created_at.replace(' ', 'T') + 'Z')) : ''),
+    }))
+    .filter(r => (!from || r.day >= from) && (!to || r.day <= to));
+}
+
+/* Lo que se ve en la vista actual */
+function getDropiVisible() {
+  const rows = getDropiRows().filter(r => r.estado === dropiView);
+  return {
+    dropi:   rows.filter(r => r.l.destino === 'dropi'),
+    /* un pedido "para revisar" que se marcó a mano también queda en su apartado */
+    revisar: rows.filter(r => r.l.destino === 'revisar' && (dropiView === 'pendiente' || r.l.dropi_estado)),
+  };
 }
 
 function setDropiPeriod(p) {
   dropiPeriod = p;
-  document.querySelectorAll('[data-dropi]').forEach(b => b.classList.toggle('date-btn--active', b.dataset.dropi === p));
+  document.getElementById('dropi-from').value = '';
+  document.getElementById('dropi-to').value = '';
+  dropiRefreshFilter();
+}
+
+function setDropiRange() {
+  const any = document.getElementById('dropi-from').value || document.getElementById('dropi-to').value;
+  dropiPeriod = any ? 'range' : 'week';
+  dropiRefreshFilter();
+}
+
+function setDropiView(v) {
+  dropiView = v;
+  dropiRefreshFilter();
+}
+
+/* Al cambiar lo que se ve se limpia la selección: nunca queda algo marcado fuera de la vista */
+function dropiRefreshFilter() {
+  dropiSel.clear();
+  document.querySelectorAll('[data-dropi]').forEach(b => b.classList.toggle('date-btn--active', b.dataset.dropi === dropiPeriod));
+  renderDropi();
+}
+
+function toggleDropiSel(ids, on) {
+  ids.forEach(id => { if (on) dropiSel.add(id); else dropiSel.delete(id); });
   renderDropi();
 }
 
 function renderDropi() {
   const box = document.getElementById('dropi-list');
   if (!box) return;
-  const groups = getDropiGroups();
-  const tab = document.getElementById('dropi-tab-btn');
-  if (tab) tab.textContent = groups.dropi.length ? `Dropi (${groups.dropi.length})` : 'Dropi';
+  const rows    = getDropiRows();
+  const dropi   = rows.filter(r => r.l.destino === 'dropi');
+  const count   = e => dropi.filter(r => r.estado === e).length;
+  const visible = getDropiVisible();
+  const shown   = [...visible.dropi, ...visible.revisar];
+  const shownIds = new Set(shown.map(r => r.l.id));
+  [...dropiSel].forEach(id => { if (!shownIds.has(id)) dropiSel.delete(id); });
 
-  const summary = document.getElementById('dropi-summary');
-  if (summary) {
-    const total = groups.dcamp.length + groups.dropi.length + groups.revisar.length;
-    summary.innerHTML = `<strong>${total}</strong> pedido${total === 1 ? '' : 's'} · <strong style="color:#60a5fa">${groups.dcamp.length}</strong> para DCANP · <strong style="color:#fb923c">${groups.dropi.length}</strong> para Dropi`
-      + (groups.revisar.length ? ` · <strong style="color:#f87171">${groups.revisar.length}</strong> para revisar` : '');
-  }
+  const pend = count('pendiente');
+  const tab  = document.getElementById('dropi-tab-btn');
+  if (tab) tab.textContent = pend ? `Dropi (${pend})` : 'Dropi';
 
-  const card = ({ l }) => `
-    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;font-size:13px;line-height:1.55">
+  const [from, to] = dropiRange();
+  const cuando = !from && !to ? 'Todas las fechas'
+    : from === to ? dropiFecha(from)
+    : !from ? `Hasta el ${dropiFecha(to)}` : `Del ${dropiFecha(from)} al ${dropiFecha(to)}`;
+  const dcamp = rows.filter(r => r.l.destino === 'dcamp').length;
+  document.getElementById('dropi-summary').innerHTML =
+    `<strong style="color:#fff">${cuando}: ${dropi.length} pedido${dropi.length === 1 ? '' : 's'} para Dropi</strong><br>`
+    + `<strong style="color:#4ade80">${count('cargado')}</strong> cargados · <strong style="color:#f87171">${count('cancelado')}</strong> cancelados · <strong style="color:#fb923c">${pend}</strong> sin cargar`
+    + `<br><span style="font-size:12px;color:var(--muted)">En las mismas fechas, ${dcamp} para DCANP</span>`;
+
+  document.getElementById('dropi-views').innerHTML = Object.entries(DROPI_VIEWS).map(([v, label]) =>
+    `<button class="date-btn${v === dropiView ? ' date-btn--active' : ''}" data-dropi-view="${v}" onclick="setDropiView('${v}')">${label} (${count(v)})</button>`).join('');
+
+  /* Acciones sobre lo seleccionado */
+  const n   = dropiSel.size;
+  const off = !n || dropiBusy ? 'disabled style="opacity:.4"' : '';
+  const btn = (estado, label) => `<button class="date-btn" ${off} onclick="markDropi([...dropiSel],'${estado}')">${label}</button>`;
+  document.getElementById('dropi-actions').innerHTML = shown.length ? `
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;padding:6px 0">
+      <input type="checkbox" id="dropi-all" style="width:20px;height:20px" ${visible.dropi.length && visible.dropi.every(r => dropiSel.has(r.l.id)) ? 'checked' : ''}
+        onchange="toggleDropiSel(getDropiVisible().dropi.map(r => r.l.id), this.checked)">
+      Seleccionar todos (${visible.dropi.length})
+    </label>
+    ${dropiView !== 'cargado'   ? btn('cargado',   'Marcar cargados') : ''}
+    ${dropiView !== 'cancelado' ? btn('cancelado', 'Marcar cancelados')  : ''}
+    ${dropiView !== 'pendiente' ? btn('pendiente', 'Volver a sin cargar') : ''}
+    <button class="date-btn" id="dropi-copy" onclick="copyDropiList()" style="color:#fb923c">${n ? `Copiar ${n}` : 'Copiar lista'}</button>
+    <span style="color:var(--muted)">${dropiBusy ? 'Guardando…' : n ? `${n} seleccionado${n === 1 ? '' : 's'}` : ''}</span>` : '';
+
+  const card = ({ l, estado }) => {
+    const id    = Number(l.id);
+    const lock  = l.status !== 'pending' && !l.dropi_estado; /* viene del estado del lead, no de una marca */
+    const one   = (e, label) => `<button class="date-btn" ${dropiBusy ? 'disabled' : ''} onclick="markDropi([${id}],'${e}')">${label}</button>`;
+    return `
+    <div style="border:1px solid ${dropiSel.has(id) ? '#fb923c' : 'var(--border)'};border-radius:8px;padding:12px;margin-bottom:8px;font-size:13px;line-height:1.55">
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-        <strong style="color:#fff">${esc(l.name)}</strong>
+        <label style="display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0">
+          <input type="checkbox" data-dropi-id="${id}" style="width:20px;height:20px;flex:none" ${dropiSel.has(id) ? 'checked' : ''} onchange="toggleDropiSel([${id}], this.checked)">
+          <strong style="color:#fff">${esc(l.name)}</strong>
+        </label>
         <span style="white-space:nowrap;font-weight:700">${fmt(l.value)}</span>
       </div>
       <div style="color:#fb923c;font-weight:600">${esc(l.location_city || l.city) || 'Sin ciudad'}</div>
       <div>${esc(l.product_name)} × ${Number(l.quantity || 1)}${fmtVariant(l.variant) ? ' · ' + esc(fmtVariant(l.variant)) : ''}</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-        <span>${esc(l.phone)}${l.address ? ' · ' + esc(l.address) : ''}</span>
-        <button class="date-btn" onclick="openEditLeadModal(${Number(l.id)})">Editar</button>
-      </div>
+      <div>${esc(l.phone)}${l.address ? ' · ' + esc(l.address) : ''}</div>
       <div style="color:var(--muted);font-size:11px">${fmtDate(l.created_at)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">
+        ${estado === 'pendiente' ? one('cargado', 'Ya lo cargué') + one('cancelado', 'Cancelado')
+          : lock ? `<span style="color:var(--muted);font-size:12px">${l.status === 'purchased' ? 'Recibido' : 'Cancelado'} en Leads</span>`
+          : one('pendiente', 'Volver a sin cargar')}
+        <button class="date-btn" onclick="openEditLeadModal(${id})">Editar</button>
+      </div>
     </div>`;
+  };
 
-  const block = (title, note, rows) => {
-    let html = `<h3 style="font-size:15px;color:#fff;margin:18px 0 4px">${title} (${rows.length})</h3>
+  const block = (title, note, list) => {
+    let html = `<h3 style="font-size:15px;color:#fff;margin:18px 0 4px">${title} (${list.length})</h3>
       <p style="font-size:12px;color:var(--muted);margin:0 0 10px">${note}</p>`;
     let last = null;
-    rows.forEach(r => {
+    list.forEach(r => {
       if (r.day !== last) {
         last = r.day;
-        const n = rows.filter(x => x.day === r.day).length;
-        html += `<div style="font-size:12px;font-weight:700;margin:14px 0 6px">${esc(r.day.split('-').reverse().join('/'))} · ${n} pedido${n === 1 ? '' : 's'}</div>`;
+        const ids = list.filter(x => x.day === r.day).map(x => Number(x.l.id));
+        html += `<label style="display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;margin:14px 0 6px;padding-left:13px;cursor:pointer">
+          <input type="checkbox" style="width:18px;height:18px" ${ids.every(i => dropiSel.has(i)) ? 'checked' : ''} onchange="toggleDropiSel([${ids}], this.checked)">
+          ${esc(dropiFecha(r.day))} · ${ids.length} pedido${ids.length === 1 ? '' : 's'}</label>`;
       }
       html += card(r);
     });
-    return html + (rows.length ? '' : '<p style="font-size:13px;color:var(--muted)">Ninguno en este período</p>');
+    return html + (list.length ? '' : '<p style="font-size:13px;color:var(--muted)">Ninguno en estas fechas</p>');
   };
 
-  box.innerHTML = block('Para cargar en Dropi', 'DCANP no llega a estas ciudades.', groups.dropi)
-    + block('Revisar la ciudad', 'No se reconoce la ciudad o el cliente no la escribió, así que no se carga solo en DCANP. Si la completás y DCANP llega, sale de acá.', groups.revisar);
+  const titulo = { pendiente: 'Para cargar en Dropi', cargado: 'Ya cargados en Dropi', cancelado: 'Cancelados' }[dropiView];
+  const nota   = { pendiente: 'DCANP no llega a estas ciudades.', cargado: 'Los que marcaste como cargados y los ya recibidos.', cancelado: 'No se van a enviar.' }[dropiView];
+  box.innerHTML = block(titulo, nota, visible.dropi)
+    + (dropiView === 'pendiente' || visible.revisar.length
+      ? block('Revisar la ciudad', 'No se reconoce la ciudad o el cliente no la escribió, así que no se carga solo en DCANP. Si la completás y DCANP llega, sale de acá.', visible.revisar)
+      : '');
+}
+
+async function markDropi(ids, estado) {
+  if (!ids.length || dropiBusy) return;
+  if (estado === 'cancelado' && ids.length > 1 && !confirm(`¿Marcar ${ids.length} pedidos como cancelados? Podés volver atrás después.`)) return;
+  dropiBusy = true;
+  renderDropi();
+  try {
+    const res = await fetch('/api/dropi-estado', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${AUTH_TOKEN}` },
+      body:    JSON.stringify({ ids, estado }),
+    });
+    if (res.status === 401) throw new Error('La sesión venció. Recargá la página.');
+    const data = await res.json();
+    if (!data.ok) throw new Error(data.error || 'No se pudo guardar');
+    const set = new Set(ids);
+    allLeads.forEach(l => { if (set.has(l.id)) l.dropi_estado = estado === 'pendiente' ? null : estado; });
+    dropiSel.clear();
+  } catch (err) {
+    alert('No se guardó: ' + err.message);
+  }
+  dropiBusy = false;
+  renderDropi();
 }
 
 async function copyDropiList() {
-  const rows = getDropiGroups().dropi;
-  const btn  = document.getElementById('dropi-copy');
+  const v    = getDropiVisible();
+  const rows = dropiSel.size ? [...v.dropi, ...v.revisar].filter(r => dropiSel.has(r.l.id)) : v.dropi;
   const text = rows.map(({ l }, i) => [
     `${i + 1}. ${l.name || ''}`,
     `Teléfono: ${l.phone || ''}`,
@@ -371,8 +501,8 @@ async function copyDropiList() {
   let msg = 'Copiado';
   if (!rows.length) msg = 'No hay pedidos';
   else { try { await navigator.clipboard.writeText(text); } catch (_) { msg = 'No se pudo copiar'; } }
-  btn.textContent = msg;
-  setTimeout(() => { btn.textContent = 'Copiar lista'; }, 1800);
+  document.getElementById('dropi-copy').textContent = msg;
+  setTimeout(renderDropi, 1800);
 }
 
 function updateStats(leads) {

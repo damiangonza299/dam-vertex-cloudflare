@@ -506,10 +506,15 @@
         <button class="date-btn" data-dropi="yesterday" onclick="setDropiPeriod('yesterday')">Ayer</button>
         <button class="date-btn date-btn--active" data-dropi="week" onclick="setDropiPeriod('week')">7 días</button>
         <button class="date-btn" data-dropi="all" onclick="setDropiPeriod('all')">Todas</button>
-        <button class="date-btn" id="dropi-copy" onclick="copyDropiList()" style="color:#fb923c">Copiar lista</button>
       </div>
-      <p style="font-size:12px;color:var(--muted);margin:10px 0 14px">Pedidos pendientes de ciudades sin cobertura de DCANP. No incluye los recibidos ni los cancelados.</p>
-      <div id="dropi-summary" style="font-size:14px;color:rgba(255,255,255,.8)"></div>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;font-size:13px">
+        <label>Desde <input type="date" id="dropi-from" class="date-picker" onchange="setDropiRange()"></label>
+        <label>Hasta <input type="date" id="dropi-to" class="date-picker" onchange="setDropiRange()"></label>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 14px">Para un solo día, poné solo "Desde".</p>
+      <div id="dropi-summary" style="font-size:14px;line-height:1.6;color:rgba(255,255,255,.8);margin-bottom:12px"></div>
+      <div class="admin-date-filters" id="dropi-views"></div>
+      <div id="dropi-actions" style="position:sticky;top:0;z-index:5;background:#0b0b0f;padding:10px 0;margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px"></div>
       <div id="dropi-list"></div>
     </div><!-- /dropi-section -->
 
@@ -961,7 +966,7 @@
 
 <script>
 (function(){
-  var v = (window.DAM_VERTEX_VERSION || '1') + '-dropi3'; /* subir el sufijo al cambiar admin.js */
+  var v = (window.DAM_VERTEX_VERSION || '1') + '-dropi4'; /* subir el sufijo al cambiar admin.js */
   document.write('<script src="/assets/js/admin.js?v=' + v + '"><\/script>');
 })();
 </script>

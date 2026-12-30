@@ -39,7 +39,18 @@ export async function onRequestGet({ request, env }) {
 
     const { results } = await env.DB.prepare(sql).bind(...args).all();
     /* destino: por dónde se entrega ('dcamp' | 'dropi' | 'revisar') — solo landings DCANP */
-    const leads = (results || []).map(l => (l.source === 'dcanp' ? { ...l, destino: destinoPedido(l.city, l.address) } : l));
+    /* dropi_estado: 'cargado' | 'cancelado', marcado a mano en la pestaña Dropi.
+       La tabla se crea con la primera marca: si todavía no existe, no hay marcas. */
+    const marcas = {};
+    try {
+      const r = await env.DB.prepare('SELECT lead_id, estado FROM dropi_estado').all();
+      (r.results || []).forEach(m => { marcas[m.lead_id] = m.estado; });
+    } catch (e) {
+      if (!/no such table/i.test(e.message)) throw e;
+    }
+    const leads = (results || []).map(l => (l.source === 'dcanp'
+      ? { ...l, destino: destinoPedido(l.city, l.address), dropi_estado: marcas[l.id] || null }
+      : l));
     return json({ ok: true, leads });
   } catch (err) {
     return json({ ok: false, error: err.message }, 500);
