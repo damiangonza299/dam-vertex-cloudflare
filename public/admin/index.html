@@ -184,6 +184,7 @@
       <button class="admin-tab" data-tab="dashboard" onclick="switchAdminTab('dashboard')" style="display:none">Flow</button>
       <button class="admin-tab" data-tab="meta" onclick="switchAdminTab('meta')" style="display:none">Meta</button>
       <button class="admin-tab" onclick="window.open('/intelligence/','_blank')" style="display:none;color:#818cf8;font-weight:700">INTEL</button>
+      <button class="admin-tab" data-tab="dropi" id="dropi-tab-btn" onclick="switchAdminTab('dropi')" style="color:#fb923c">Dropi</button>
       <button class="admin-tab" data-tab="shipping" onclick="switchAdminTab('shipping')" style="color:#60a5fa">Envíos</button>
       <button class="admin-tab" data-tab="blocked" onclick="switchAdminTab('blocked')" style="color:#f87171">Block</button>
     </div>
@@ -499,6 +500,19 @@
     </div><!-- /insync-section -->
 
     <!-- Clientes Bloqueados section -->
+    <!-- Dropi: pedidos pendientes de ciudades que DCANP no cubre -->
+    <div id="dropi-section" style="display:none">
+      <div class="admin-date-filters">
+        <button class="date-btn" data-dropi="today" onclick="setDropiPeriod('today')">Hoy</button>
+        <button class="date-btn" data-dropi="yesterday" onclick="setDropiPeriod('yesterday')">Ayer</button>
+        <button class="date-btn date-btn--active" data-dropi="week" onclick="setDropiPeriod('week')">7 días</button>
+        <button class="date-btn" data-dropi="all" onclick="setDropiPeriod('all')">Todas</button>
+        <button class="date-btn" id="dropi-copy" onclick="copyDropiList()" style="color:#fb923c">Copiar lista</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin:10px 0 14px">Pedidos pendientes de ciudades sin cobertura de DCANP. No incluye los recibidos ni los cancelados.</p>
+      <div id="dropi-list"></div>
+    </div><!-- /dropi-section -->
+
     <div id="blocked-section" style="display:none">
 
       <!-- Formulario: bloquear número manualmente -->
@@ -946,7 +960,9 @@
 
 <script>
 (function(){
-  var v = window.DAM_VERTEX_VERSION || '1';
+  var v = (window.DAM_VERTEX_VERSION || '1') + '-dropi1'; /* subir el sufijo al cambiar admin.js */
+  window.DV_COVERAGE_ONLY = true;
+  document.write('<script src="/assets/js/city-check.js?v=admin-' + v + '"><\/script>');
   document.write('<script src="/assets/js/admin.js?v=' + v + '"><\/script>');
 })();
 </script>

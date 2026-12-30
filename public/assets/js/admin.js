@@ -90,7 +90,7 @@ if (IS_DELIVERY) {
   const statsBar = document.querySelector('.admin-stats');
   if (statsBar) statsBar.style.display = 'none';
 
-  document.querySelectorAll('[data-tab="ads"], [data-tab="dashboard"], [data-tab="meta"], [data-tab="blocked"], [data-tab="insync"], [data-tab="vh"]').forEach(btn => {
+  document.querySelectorAll('[data-tab="ads"], [data-tab="dashboard"], [data-tab="meta"], [data-tab="blocked"], [data-tab="insync"], [data-tab="vh"], [data-tab="dropi"]').forEach(btn => {
     btn.style.display = 'none';
   });
 
@@ -277,6 +277,124 @@ function renderLeads(leads) {
   updateStats(leads);
   applyFilters();
   renderVHTable();
+  renderDropi();
+}
+
+/* ── Dropi — pedidos pendientes que DCANP no cubre ──
+   La cobertura sale de city-check.js (misma lista que usan las landings). */
+let dropiPeriod = 'week';
+
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/* 'covered' | 'dropi' | 'review'. 'review' = vacía, o parecida a una ciudad
+   cubierta (error de tipeo, barrio + ciudad): la decide una persona. */
+function dropiCityGroup(cityRaw) {
+  const C = window.DVCoverage;
+  if (!C) return 'review';
+  const city = C.normalizeCity(cityRaw);
+  if (!city || C.isPlaceholderCity(cityRaw)) return 'review';
+  if (C.isCityCovered(cityRaw)) return 'covered';
+  const text = ' ' + city.replace(/[^a-z0-9]+/g, ' ').trim() + ' ';
+  const bare = text.trim();
+  const similar = C.cities.some(c =>
+    text.includes(' ' + c + ' ')
+    || (bare.length >= 5 && (' ' + c + ' ').includes(text))
+    || (bare.length >= 5 && c.length >= 5 && editDistance(bare, c) <= (c.length >= 14 ? 2 : 1)));
+  return similar ? 'review' : 'dropi';
+}
+
+function getDropiGroups() {
+  const dayPY = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Asuncion' }).format(new Date(ms));
+  const today = dayPY(Date.now());
+  const yest  = dayPY(Date.now() - 86400000);
+  const week  = dayPY(Date.now() - 6 * 86400000);
+  const out = { dropi: [], review: [] };
+  allLeads.forEach(l => {
+    if (l.status !== 'pending' || l.product_name === 'V.H') return;
+    const day = l.operational_date_py || (l.created_at ? dayPY(new Date(l.created_at.replace(' ', 'T') + 'Z')) : '');
+    if (dropiPeriod === 'today'     && day !== today) return;
+    if (dropiPeriod === 'yesterday' && day !== yest)  return;
+    if (dropiPeriod === 'week'      && day < week)    return;
+    const g = dropiCityGroup(l.location_city || l.city);
+    if (out[g]) out[g].push({ l, day });
+  });
+  return out;
+}
+
+function setDropiPeriod(p) {
+  dropiPeriod = p;
+  document.querySelectorAll('[data-dropi]').forEach(b => b.classList.toggle('date-btn--active', b.dataset.dropi === p));
+  renderDropi();
+}
+
+function renderDropi() {
+  const box = document.getElementById('dropi-list');
+  if (!box) return;
+  const groups = getDropiGroups();
+  const tab = document.getElementById('dropi-tab-btn');
+  if (tab) tab.textContent = groups.dropi.length ? `Dropi (${groups.dropi.length})` : 'Dropi';
+
+  const card = ({ l }) => `
+    <div style="border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;font-size:13px;line-height:1.55">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <strong style="color:#fff">${esc(l.name)}</strong>
+        <span style="white-space:nowrap;font-weight:700">${fmt(l.value)}</span>
+      </div>
+      <div style="color:#fb923c;font-weight:600">${esc(l.location_city || l.city) || 'Sin ciudad'}</div>
+      <div>${esc(l.product_name)} × ${Number(l.quantity || 1)}${fmtVariant(l.variant) ? ' · ' + esc(fmtVariant(l.variant)) : ''}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span>${esc(l.phone)}${l.street ? ' · ' + esc(l.street) : ''}</span>
+        <button class="date-btn" onclick="openEditLeadModal(${Number(l.id)})">Editar</button>
+      </div>
+      <div style="color:var(--muted);font-size:11px">${fmtDate(l.created_at)}</div>
+    </div>`;
+
+  const block = (title, note, rows) => {
+    let html = `<h3 style="font-size:15px;color:#fff;margin:18px 0 4px">${title} (${rows.length})</h3>
+      <p style="font-size:12px;color:var(--muted);margin:0 0 10px">${note}</p>`;
+    let last = null;
+    rows.forEach(r => {
+      if (r.day !== last) {
+        last = r.day;
+        const n = rows.filter(x => x.day === r.day).length;
+        html += `<div style="font-size:12px;font-weight:700;margin:14px 0 6px">${esc(r.day.split('-').reverse().join('/'))} · ${n} pedido${n === 1 ? '' : 's'}</div>`;
+      }
+      html += card(r);
+    });
+    return html + (rows.length ? '' : '<p style="font-size:13px;color:var(--muted)">Ninguno en este período</p>');
+  };
+
+  box.innerHTML = block('Para cargar en Dropi', 'DCANP no llega a estas ciudades.', groups.dropi)
+    + block('Revisar la ciudad', 'Falta la ciudad o parece mal escrita. Si la corregís y DCANP llega, sale de acá.', groups.review);
+}
+
+async function copyDropiList() {
+  const rows = getDropiGroups().dropi;
+  const btn  = document.getElementById('dropi-copy');
+  const text = rows.map(({ l }, i) => [
+    `${i + 1}. ${l.name || ''}`,
+    `Teléfono: ${l.phone || ''}`,
+    `Ciudad: ${l.location_city || l.city || ''}`,
+    ...(l.street ? [`Dirección: ${l.street}`] : []),
+    `Producto: ${l.product_name || ''} x ${l.quantity || 1}`,
+    ...(fmtVariant(l.variant) ? [`Variante: ${fmtVariant(l.variant)}`] : []),
+    `Total: ${fmt(l.value)}`,
+  ].join('\n')).join('\n\n');
+  let msg = 'Copiado';
+  if (!rows.length) msg = 'No hay pedidos';
+  else { try { await navigator.clipboard.writeText(text); } catch (_) { msg = 'No se pudo copiar'; } }
+  btn.textContent = msg;
+  setTimeout(() => { btn.textContent = 'Copiar lista'; }, 1800);
 }
 
 function updateStats(leads) {
@@ -1204,6 +1322,7 @@ function switchAdminTab(tab) {
   const blockedSection   = document.getElementById('blocked-section');
   const shippingSection  = document.getElementById('shipping-section');
   const vhSection        = document.getElementById('vh-section');
+  const dropiSection     = document.getElementById('dropi-section');
   leadsSection    && (leadsSection.style.display    = tab === 'leads'     ? '' : 'none');
   productsSection && (productsSection.style.display = tab === 'products'  ? '' : 'none');
   dashSection     && (dashSection.style.display     = tab === 'dashboard' ? '' : 'none');
@@ -1213,7 +1332,9 @@ function switchAdminTab(tab) {
   blockedSection  && (blockedSection.style.display  = tab === 'blocked'   ? '' : 'none');
   shippingSection && (shippingSection.style.display = tab === 'shipping'  ? '' : 'none');
   vhSection       && (vhSection.style.display       = tab === 'vh'        ? '' : 'none');
+  dropiSection    && (dropiSection.style.display    = tab === 'dropi'     ? '' : 'none');
   if (tab === 'products')  loadProducts();
+  if (tab === 'dropi')     renderDropi();
   if (tab === 'dashboard') renderDashboard();
   if (tab === 'ads')       renderAdsTable();
   if (tab === 'meta')      loadMetaReport();
