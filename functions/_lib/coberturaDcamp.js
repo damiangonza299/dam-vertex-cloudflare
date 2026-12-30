@@ -34,6 +34,7 @@ const ALIAS = {
 /* Abreviaturas que DCAMP no conoce */
 const ALIAS_PROPIOS = {
   lamb: 'Lambare', fdm: 'Fernando de la Mora', sanberni: 'San Bernardino', eayala: 'Eusebio Ayala',
+  mroquealonzo: 'Mariano Roque Alonso', roquealonzo: 'Mariano Roque Alonso', roquealonso: 'Mariano Roque Alonso', mralonzo: 'Mariano Roque Alonso', mralonso: 'Mariano Roque Alonso',
   fndodelamora: 'Fernando de la Mora', marianoralonso: 'Mariano Roque Alonso', pfranco: 'Presidente Franco',
 };
 const ABREV = {
