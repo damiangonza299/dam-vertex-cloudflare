@@ -87,6 +87,19 @@ Tarea Meta Ads → leer SOLO secciones Meta + core. No leer landing, CSS, Fireba
 
 Tarea landing/código → no leer reglas Meta si no aplican.
 
+### Rentabilidad — cálculo obligatorio en TODO análisis de campañas (regla de DAM, 2026-12-29)
+
+Nunca cerrar un análisis solo con el costo por pedido. Calcular siempre, por campaña:
+
+1. **CPA:** gasto Meta / pedidos reales del Admin Panel (D1), no los de Meta.
+2. **Ticket real y combos:** leer en el Admin Panel cuántas unidades y qué total tuvo cada pedido. Un combo paga un solo delivery, así que deja mucha más ganancia que un pedido de 1 unidad, aunque el delivery sea caro.
+3. **Costo del producto:** costo por unidad × unidades del pedido (no × pedidos).
+4. **Delivery promedio, uno por pedido:** 35.000 a 45.000 Gs.; usar 40.000 como centro. Rango visto: 30.000 a 55.000 (55.000 es un caso extremo).
+5. **Ganancia por pedido** = total del pedido − costo × unidades − delivery − CPA. Mostrar también 1 unidad contra combos.
+6. Separar siempre pedidos caídos de pedidos entregados. Si faltan las entregas, decirlo y dar el resultado como "si se entregan todos".
+
+Los costos por producto no van en este archivo porque el repositorio es público: están en la memoria privada del proyecto. Esto es solo para análisis; en el código los cálculos financieros siguen siendo de Dam Finanzas.
+
 ### Strict Mode — Reglas Ampliadas
 
 Cuando el Strict Mode está activo, estas reglas son obligatorias:
